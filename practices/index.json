@@ -1,8 +1,39 @@
 {
-  "version": "2026-11-19-v3",
+  "version": "2026-11-23-v2",
   "usage_hint": "先读此文件，按需读具体规范，禁止全量读取",
   "conflict_resolution": "规范冲突时，更具体的规范优先：项目特有规范 > 技术栈规范 > 通用规范",
   "changelog": [
+    {
+      "version": "2026-11-23-v2",
+      "date": "2026-11-23",
+      "summary": "测试模型演进能力优化（5 项 qalore + audit 同步 + 体检修复）：① handbook.md 新增「大规模重构协议」（批量增量禁止全量覆盖）+「项目元数据变更协议」（更名清单/保留项/credential_ref 边界）；② qa-understand 三驱动升级四驱动（补「演进驱动」维度，产出演进差异清单区分确认变更/偏离预期）+ story-formats.md 交接块新增演进差异节 + design-philosophy 同步四驱动描述；③ qa-functional-test「执行后验证」明确为「收敛确认」写入前强制门槛（与人工确认两道门槛对齐）；④ qa-execution 补「通道轴选择」思考引导（接口行为优先 API、交互反馈必须 UI）；⑤ audit 侧同步：dependency-map 补 5 合约段 + issue-taxonomy 补 5 检测场景（演进遗漏/缺陷脱节/收敛未执行/更名残留/状态枚举脱节）+ 闭合集验证状态 0/3→1/3；⑥ audit README 去重（权威内容改引用 SKILL.md/design-philosophy.md）+ 删 .DS_Store。",
+      "changed_files": [
+        "common/handbook.md",
+        "common/qalore-design-philosophy.md",
+        "tech-stacks/functional/story-formats.md",
+        "qalore:capability/qa-understand/SKILL.md",
+        "qalore:capability/qa-execution/SKILL.md",
+        "audit:qalore-audit/dependency-map.md",
+        "audit:qalore-audit/issue-taxonomy.md",
+        "audit:README.md",
+        "qalore:capability/qa-functional-test/SKILL.md"
+      ]
+    },
+    {
+      "version": "2026-11-23-v1",
+      "date": "2026-11-23",
+      "summary": "应用市场测试复盘驱动的 4 项优化（缺陷闭环 + 规范漂移机器防线 + 脱敏修复 + audit 同步）：① contracts.json#defects 新增 status 合法枚举（对齐云效 6 态，verify 第14项据此校验）；② report.md 遗留缺陷定义对齐云效枚举 + 缺陷统计新增回归清单（from related_tc）+ 字段契约补文档标题来源/缺陷统计范围 2 细节；③ cases.md 测试维度承认「状态」「权限」2 种项目扩展维度 + 映射规则；④ execution.md message-contains 补持久文本示例清单；⑤ tools/yunxiao-upload-attachment.py 脱敏（组织 ID 改必填参数 + MCP 端点改环境变量）；⑥ verify-contracts.py 新增第19项「用例质量校验」（维度/message-contains 误用/断言紧跟/优先级合法值）+ 第14项补 status 枚举校验。audit 侧同步：dependency-map 补登记 yunxiao 脚本 + verify 项数 18→19 + contracts 补 defects 枚举合约点；issue-taxonomy 补维度漂移/message-contains 案例 + 快速清单补用例质量 4 项。",
+      "changed_files": [
+        "contracts.json",
+        "tech-stacks/functional/report.md",
+        "tech-stacks/functional/cases.md",
+        "tech-stacks/functional/execution.md",
+        "tools/yunxiao-upload-attachment.py",
+        "tools/verify-contracts.py",
+        "audit:qalore-audit/dependency-map.md",
+        "audit:qalore-audit/issue-taxonomy.md"
+      ]
+    },
     {
       "version": "2026-11-19-v3",
       "date": "2026-11-19",

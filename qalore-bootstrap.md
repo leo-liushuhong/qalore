@@ -75,7 +75,7 @@
 
 ## 步骤 7：验收
 
-1. 运行 `python3 practices/tools/verify-contracts.py` → 18 项机器校验应全过
+1. 运行 `python3 practices/tools/verify-contracts.py` → 19 项机器校验应全过
 2. 路由冒烟：读 `story-template/` 中一个示例模块，产出 1 条测试用例，验证 skill→practices→story 路由通
 3. 输出「移植验收报告」：
 
@@ -85,7 +85,7 @@ agent 类型：{dsh / claude-code / generic / chat-only}
 能力分级：{完整 / 降级 / 只读}
 skill 挂载：{✅ 已挂载到 ~/.dsh/skills/qalore / ⏭ 跳过（无 skill 机制）}
 配置生成：{✅ ~/.dsh/qalore-config.json}
-机器校验：{18 项 ✅ / ❌（列出失败项）}
+机器校验：{19 项 ✅ / ❌（列出失败项）}
 工具就绪：playwright {✅/❌} | figma {✅/❌} | 云效 {✅/❌} | lark-cli {✅/❌} | psql {✅/❌}
 路由冒烟：{✅ 生成 1 条用例成功 / ❌}
 待填凭证：{飞书 appSecret / 云效 token / figma token（列出未填项）}

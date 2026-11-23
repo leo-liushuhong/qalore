@@ -29,6 +29,8 @@ qa-execution 的执行标准：断言类型定义、MCP 工具映射、执行规
 
 > **`message-contains` 仅限 toast**：它固定查 `.el-message__content`（toast 容器）。字段标签 / Tab 名 / 详情字段 / 卡片文案 / 数值 / 状态文本等**元素文本**必须用 `element-text(selector, "text")`，不得用 `message-contains`。反例：`message-contains("{字段值}")` 验证详情字段是错误用法，正确为 `element-text(.{详情容器}, "{字段值}")`。判定口径：仅当验证的是**操作后的弹出提示（toast）**才用 message-contains；验证页面上持久展示的文本一律 element-text。
 
+**持久文本示例清单（高频误用，必须用 element-text）：** 空态文案（「暂无」「暂无资源」「暂无数据」）、状态标签（「已失效」「已上架」「已下架」）、失效提示（「依赖的外部资源已失效」）、字段值 / Tab 名 / 卡片文案。这些不是 toast，一律 element-text。
+
 ### 视觉样式断言（由 Playwright MCP 执行，校验与设计稿一致）
 
 > 样式断言值支持可选 `@档位` 后缀（如 `element-font-size(.title, 14@mobile)`），档位清单见 `contracts.json#assertion_types.environment_qualifier`。验证代码统一 `getComputedStyle` / `getBoundingClientRect`。

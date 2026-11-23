@@ -56,6 +56,10 @@ practices_min_version: "2026-11-18-v1"
    a. 检查前置条件可满足性 → 不满足 → SKIP + 原因
    b. 处理前置写 mock：仅执行「已确认」的写 mock 声明（见 contracts.json#dependencies.permission_shift_left）；未确认/未声明的写操作 → 机器拦截，不新增判断，不向用户重复确认
    c. 按测试步骤顺序执行操作（导航/点击/输入）
+   c.5 通道轴选择（思考引导，非强制）：
+      - 纯接口行为（业务码、字段校验、权限拒绝）→ 优先 API 直调（高效、稳定）
+      - 交互反馈（弹窗、toast、高亮）、视觉样式 → 必须走 UI
+      - 通道轴两入口是独立变量组合（见 cases.md 覆盖拓扑），逻辑先 API 验证、交互后 UI 验证
    d. 执行断言规则：
       - UI/样式断言 → Playwright MCP browser_evaluate（getComputedStyle / getBoundingClientRect 批量）
       - API 断言 → Playwright MCP browser_network_requests / browser_network_request（被动观察）；page.request.*（主动直调）

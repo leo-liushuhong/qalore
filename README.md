@@ -56,7 +56,7 @@ qalore/
 │   ├── schemas/                   # schema 权威定义（story/index.json 结构）
 │   ├── contracts.json             # 机器契约（外部工具、自动化不变式、依赖登记）
 │   ├── index.json                 # 版本 + changelog（增量读取入口）
-│   └── tools/                     # verify-contracts.py（18 项）+ scan-dependency-map.py + gen-mcp-config.py
+│   └── tools/                     # verify-contracts.py（19 项）+ scan-dependency-map.py + gen-mcp-config.py
 └── story/                         # 业务知识库（场景 A 用 story-template，场景 B 用独立私有仓库）
 ```
 
@@ -101,7 +101,7 @@ qalore/
 
 | 能力 | 职责 | 思考方式 |
 |------|------|---------|
-| **qa-understand** | 把任意信息源（文本/代码/设计稿）转化为可测试断言 | 三驱动认知框架 + 渐进式阅读 + 多源证据聚合 |
+| **qa-understand** | 把任意信息源（文本/代码/设计稿）转化为可测试断言 | 四驱动认知框架 + 渐进式阅读 + 多源证据聚合 |
 | **qa-functional-test** | 以断言为输入，设计覆盖正向/边界/异常/上下游的用例 | 用户影响优先 + 覆盖拓扑 |
 | **qa-case-review** | 对用例做多层质量检查，输出问题报告 | 溯源式质量判断 |
 | **qa-execution** | 按 TC 的断言规则在浏览器里逐条执行，产出执行报告 | 断言驱动执行 + 自动化不变式 |
@@ -117,7 +117,7 @@ qalore/
 
 ## 机器校验（verify-contracts.py）
 
-`tools/verify-contracts.py` 提供 18 项契约校验，机器能判定的不靠 AI 直觉：
+`tools/verify-contracts.py` 提供 19 项契约校验，机器能判定的不靠 AI 直觉：
 
 1. assert_seq 数据
 2. 断言类型数据
@@ -137,6 +137,7 @@ qalore/
 16. 定位表闭环（@句柄 ↔ locators.json 双向引用）
 17. 能力验证状态（data_fixtures 实例数 / code_logic 模块数，报告非阻断）
 18. 依赖图完整性（声明 practices_min_version 的 capability 必须在依赖图有记录）
+19. 用例质量（测试维度合法值 / message-contains 误用 / 预期后紧跟断言 / 优先级合法值）
 
 ---
 
@@ -155,7 +156,7 @@ qalore 整体遵循「双螺旋自迭代」模型，并配套一个独立的审�
 
 | 审计 | 归属 | 职责 |
 |------|------|------|
-| **qa-audit** | qalore 内建能力 | 全量审计：19 步流水线 + verify-contracts.py 18 项机器校验，覆盖机器可判定契约与 story 数据一致性 |
+| **qa-audit** | qalore 内建能力 | 全量审计：19 步流水线 + verify-contracts.py 19 项机器校验，覆盖机器可判定契约与 story 数据一致性 |
 | **qalore-audit** | 独立 skill（已注册 DSH） | 变更驱动定点审查：沿依赖图只查受影响下游（七类问题闭合集），不全量重读 |
 
 两者共享版本锚点（机器强制对齐，见 verify 第 11 项），不重复审计同一维度：qalore 每次变更后同步 audit 的依赖图，audit 审查 qalore 后回馈更新 qalore。

@@ -559,6 +559,10 @@ def check_data_fixtures_defects(story, contracts):
             for req in ("bug_id", "source", "status"):
                 if not defect.get(req):
                     problems.append(f"[defects] {rel}: 缺陷缺必填字段 {req}")
+            st = defect.get("status")
+            status_enum = contracts.get("defects", {}).get("invariants", {}).get("status_enum")
+            if st and status_enum and st not in status_enum:
+                problems.append(f"[defects] {rel}: 缺陷 status 非法：{st}")
     return total, problems
 
 
@@ -696,6 +700,47 @@ def check_module_granularity(story):
     return len(warns), warns
 
 
+def check_tc_quality(story):
+    """用例质量校验（机器可判定）：①测试维度合法值（提示）②message-contains 误用（提示）③预期后紧跟断言（提示）④优先级合法值（阻断）。
+
+    合法维度 = 标准 4 种 + 扩展 2 种「状态」「权限」（cases.md 测试维度章节）；但测试维度是 AI 自由扩展字段，
+    不同项目有不同约定（如「交互反馈」「正向（通道）」等），非标准维度仅提示供人工复核，不阻断。
+    message-contains 持久文本清单来自 execution.md message-contains 章节。
+    """
+    problems = []
+    warns = []
+    valid_dims = {"正向", "边界", "异常", "上下游", "状态", "权限"}
+    valid_prio = {"P0", "P1", "P2", "P3"}
+    persistent_texts = ["暂无", "已失效", "已上架", "已下架", "依赖的外部"]
+    total = 0
+    for tf in glob.glob(os.path.join(story, "**", "*测试用例.md"), recursive=True):
+        rel = os.path.relpath(tf, story)
+        try:
+            with open(tf, encoding="utf-8") as f:
+                lines = f.read().split("\n")
+        except Exception:
+            continue
+        total += 1
+        for i, ln in enumerate(lines):
+            s = ln.strip()
+            m = re.match(r"^测试维度：(.+)$", s)
+            if m and m.group(1) not in valid_dims:
+                warns.append(f"[TC质量] {rel}: 测试维度非标准（「{m.group(1)}」不在标准 6 种内，供人工复核）")
+            mm = re.search(r'message-contains\("([^"]+)"\)', s)
+            if mm and any(pt in mm.group(1) for pt in persistent_texts):
+                warns.append(f"[TC质量] {rel}: message-contains 疑似误用（持久文本「{mm.group(1)}」应用 element-text）")
+            if "→ 预期：" in s:
+                j = i + 1
+                while j < len(lines) and not lines[j].strip():
+                    j += 1
+                if j < len(lines) and "→ 断言：" not in lines[j]:
+                    warns.append(f"[TC质量] {rel} 第{i+1}行: 预期后未紧跟断言")
+            m2 = re.match(r"^优先级：(P[0-9])$", s)
+            if m2 and m2.group(1) not in valid_prio:
+                problems.append(f"[TC质量] {rel}: 优先级非法：{m2.group(1)}")
+    return total, problems, warns
+
+
 def main():
     practices, story = load_paths()
     contracts = load_contracts(practices)
@@ -799,6 +844,12 @@ def main():
     total, probs = check_dependency_map_completeness(practices)
     print(f"[18] 依赖图完整性（{total} 个 capability）: {'✅' if not probs else '❌'}")
     all_problems.extend(probs)
+
+    # 19. 用例质量校验（维度合法值/message-contains 误用/断言紧跟/优先级合法值）
+    total, tc_probs, tc_warns = check_tc_quality(story)
+    print(f"[19] 用例质量（{total} 个 TC 文件）: {'✅' if not tc_probs else '❌ 阻断 ' + str(len(tc_probs)) + ' 处'}")
+    all_problems.extend(tc_probs)
+    sem_warns.extend(tc_warns)
 
     # 模块粒度阈值（提示，非阻断）
     gtotal, g_warns = check_module_granularity(story)

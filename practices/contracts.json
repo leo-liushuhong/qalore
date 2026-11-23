@@ -59,16 +59,29 @@
     "authority_note": "模块容器（module_group）的机器可判定不变式。容器只做分组，不承载断言/用例；verify-contracts.py 据此校验 story index.json 的容器结构合法性与递归遍历。",
     "discriminator": "kind == 'module_group' ⟺ 有 sub_modules ⟺ 无 tc_prefix/mm_short_id/assert_seq/status",
     "leaf_invariant": "无 kind（叶子模块）⟺ 无 sub_modules ⟺ 有 tc_prefix",
-    "container_forbidden": ["tc_prefix", "mm_short_id", "assert_seq", "status"],
+    "container_forbidden": [
+      "tc_prefix",
+      "mm_short_id",
+      "assert_seq",
+      "status"
+    ],
     "nesting": "sub_modules 可递归嵌套容器（建议 ≤2 层）；叶子模块内容文件路径 = story/{项目}/{容器链}/{叶子模块}/{叶子模块}-功能-*.md"
   },
   "dependencies": {
     "authority_note": "本段是依赖登记（story/{项目}/dependencies.json）机器可判定契约的唯一权威源。verify-contracts.py 据此校验依赖登记数据与访问方法合规性。副本（handbook.md / execution.md / story-formats.md / 各 capability SKILL.md）只引用，不复制定义。",
-    "categories": ["input", "execution", "unverifiable"],
+    "categories": [
+      "input",
+      "execution",
+      "unverifiable"
+    ],
     "input_source_types": {
       "authority_file": "qalore:capability/qa-understand/SKILL.md",
       "count": 3,
-      "types": ["text", "technical", "design"]
+      "types": [
+        "text",
+        "technical",
+        "design"
+      ]
     },
     "access_methods": {
       "read-verify": "默认态，无副作用，无需确认（DB=SELECT / Redis=GET / MQ=消费 / 第三方=调用 / 文件=读 / 时间=读 / 配置=读）",
@@ -82,7 +95,12 @@
       "confirmed": "声明经人类评审确认（日期+确认人），未确认即非法"
     },
     "permission_shift_left": {
-      "write_mock_legal_iff": ["declared", "confirmed", "recoverable", "in_fence"]
+      "write_mock_legal_iff": [
+        "declared",
+        "confirmed",
+        "recoverable",
+        "in_fence"
+      ]
     },
     "invariants": {
       "reference_closure": "每条依赖须被至少一个断言/用例引用；用例引用的依赖必须存在",
@@ -108,7 +126,16 @@
     "invariants": {
       "bug_id_required": "defects[].bug_id 必填非空",
       "source_required": "defects[].source 必填（外部缺陷系统标识）",
-      "status_required": "defects[].status 必填"
+      "status_required": "defects[].status 必填",
+      "status_enum": [
+        "待确认",
+        "再次打开",
+        "处理中",
+        "已修复",
+        "暂不修复",
+        "已关闭"
+      ],
+      "status_enum_note": "对齐云效缺陷工作流 6 态；真实 status 值只出现在 story/{项目}/dependencies.json 的 defects 段"
     }
   },
   "automation": {
@@ -124,13 +151,73 @@
     "authority_note": "外部工具依赖的唯一权威源。每个工具声明五要素（serves/type/probe/min_version/upgrade），probe 必填（哲学15：声明=强制执行）；install_hint 为可选字段，声明未安装时的安装命令（含 PATH 兜底）。verify-contracts.py 校验 probe 必填 + 脚本可探测类；网关据此产出依赖体检报告。",
     "probe_required": "每个 external_tools 条目必须有 probe 字段（探测目标：type=cli 时为工具名，供 verify 用 shutil.which 跨平台探测，python3 用 sys.executable；type=mcp/skill 时为'网关查工具列表/技能列表'声明），缺 probe = 契约不完整",
     "tools": {
-      "playwright_mcp": { "serves": ["ui", "console", "api", "style"], "type": "mcp", "probe": "网关查 MCP 工具列表", "min_version": null, "upgrade": "重新配置 MCP" },
-      "figma_mcp": { "serves": ["design"], "type": "mcp", "probe": "网关查 MCP 工具列表", "min_version": null, "upgrade": "重新配置 MCP" },
-      "psql": { "serves": ["db"], "type": "cli", "probe": "psql", "min_version": "14", "upgrade": "brew upgrade libpq" },
-      "python3": { "serves": ["verify-contracts"], "type": "cli", "probe": "python3", "min_version": "3.8", "upgrade": null },
-      "lark_cli": { "serves": ["feishu-mindnote"], "type": "cli", "probe": "lark-cli", "min_version": "1.0.96", "upgrade": "pnpm add @larksuite/cli@1.0.96", "install_hint": "未安装时 pnpm add @larksuite/cli；node 不在 PATH 时用 node.exe 直跑 <包>/scripts/run.js" },
-      "yunxiao_mcp": { "serves": ["defects"], "type": "mcp", "probe": "网关查 MCP 工具列表", "min_version": null, "upgrade": "重新配置 MCP" },
-      "office_xlsx": { "serves": ["report-template"], "type": "skill", "probe": "网关查 skill 列表", "min_version": null, "upgrade": "重新安装 office 套件" }
+      "playwright_mcp": {
+        "serves": [
+          "ui",
+          "console",
+          "api",
+          "style"
+        ],
+        "type": "mcp",
+        "probe": "网关查 MCP 工具列表",
+        "min_version": null,
+        "upgrade": "重新配置 MCP"
+      },
+      "figma_mcp": {
+        "serves": [
+          "design"
+        ],
+        "type": "mcp",
+        "probe": "网关查 MCP 工具列表",
+        "min_version": null,
+        "upgrade": "重新配置 MCP"
+      },
+      "psql": {
+        "serves": [
+          "db"
+        ],
+        "type": "cli",
+        "probe": "psql",
+        "min_version": "14",
+        "upgrade": "brew upgrade libpq"
+      },
+      "python3": {
+        "serves": [
+          "verify-contracts"
+        ],
+        "type": "cli",
+        "probe": "python3",
+        "min_version": "3.8",
+        "upgrade": null
+      },
+      "lark_cli": {
+        "serves": [
+          "feishu-mindnote"
+        ],
+        "type": "cli",
+        "probe": "lark-cli",
+        "min_version": "1.0.96",
+        "upgrade": "pnpm add @larksuite/cli@1.0.96",
+        "install_hint": "未安装时 pnpm add @larksuite/cli；node 不在 PATH 时用 node.exe 直跑 <包>/scripts/run.js"
+      },
+      "yunxiao_mcp": {
+        "serves": [
+          "defects"
+        ],
+        "type": "mcp",
+        "probe": "网关查 MCP 工具列表",
+        "min_version": null,
+        "upgrade": "重新配置 MCP"
+      },
+      "office_xlsx": {
+        "serves": [
+          "report-template"
+        ],
+        "type": "skill",
+        "probe": "网关查 skill 列表",
+        "min_version": null,
+        "upgrade": "重新安装 office 套件"
+      }
     }
   },
   "locators": {

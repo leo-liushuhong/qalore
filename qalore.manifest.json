@@ -3,9 +3,9 @@
   "name": "qalore",
   "description": "全栈测试工程师网关：让 AI 的测试能力可沉淀、可校验、可迁移。本清单是 qalore 分发的机器可读声明，供自举安装（qalore-bootstrap.md）与 qa-bootstrap capability 读取。",
   "version_lock": {
-    "skill": "2026-11-19-v2",
-    "practices": "2026-11-19-v2",
-    "audit_alignment": "2026-11-19-v2"
+    "skill": "2026-11-23-v2",
+    "practices": "2026-11-23-v2",
+    "audit_alignment": "2026-11-23-v2"
   },
   "components": {
     "skill": "qalore/",
@@ -19,13 +19,28 @@
         "type": "dsh-plugin",
         "mount": "复制到 DSH 插件目录（~/.dsh/plugins/multi-window/）",
         "verify": "加载后出现在 DSH 插件列表",
-        "required_by": ["qa-execution"],
+        "required_by": [
+          "qa-execution"
+        ],
         "note": "多窗口插件为 qa-execution 提供浏览器多上下文/多窗口隔离能力；形态为 DSH 插件，随本仓库分发，由 qa-bootstrap 按 type 执行挂载"
       }
     ]
   },
-  "supported_agents": ["dsh", "claude-code", "generic", "chat-only"],
-  "external_tools": ["playwright_mcp", "figma_mcp", "yunxiao_mcp", "lark_cli", "psql", "python3", "office_xlsx"],
+  "supported_agents": [
+    "dsh",
+    "claude-code",
+    "generic",
+    "chat-only"
+  ],
+  "external_tools": [
+    "playwright_mcp",
+    "figma_mcp",
+    "yunxiao_mcp",
+    "lark_cli",
+    "psql",
+    "python3",
+    "office_xlsx"
+  ],
   "story_source": {
     "type": "git",
     "url": "git@github.com:leo-liushuhong/qalore-story.git",
