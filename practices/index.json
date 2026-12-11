@@ -1,8 +1,57 @@
 {
-  "version": "2026-11-23-v2",
+  "version": "2026-12-11-v2",
   "usage_hint": "先读此文件，按需读具体规范，禁止全量读取",
   "conflict_resolution": "规范冲突时，更具体的规范优先：项目特有规范 > 技术栈规范 > 通用规范",
   "changelog": [
+    {
+      "version": "2026-12-11-v2",
+      "date": "2026-12-11",
+      "summary": "缺陷全生命周期 + 执行结果五态落地（实战复盘驱动）：①execution.md 新增「执行结果五态」（PASS/FAIL/SKIP/本期不做/逻辑覆盖，逻辑覆盖不冒充 PASS 不参与通过率分母）+「缺陷全生命周期规范」（提单：标题简洁/描述结构化/附完整请求 URL/任务类型标记；验收：验收真实性铁律——必须触发新操作观察新数据、禁止用历史脏数据；评论：验收后必留结论）；②report.md 新增「缺陷统计口径」5 条机器可判定契约（统计范围按创建时间/四类分类/中间态验收前置/质量评价机器化/元数据强制来源）；③contracts.json#defects 语义权威修正（execution.md 提单验收 + report.md 统计）+ 新增 scope_created_after_required + acceptance_evidence_required 不变式 + 脱敏；④schema 缺陷登记段语义权威同步 + defects_scope_created_after 顶层字段定义；⑤qa-execution SKILL.md 新增断言-用例同步闭环；⑥qa-report SKILL.md 执行流程新增中间态验收前置步骤；⑦verify-contracts.py 新增 defects_scope_created_after 校验（KNOWN_TOP + 必填）+ 全局断言-用例闭环校验（总用例数≥总断言数）。根因：实战中反复返工（缺陷统计口径 6 次返工、报告 5 轮返工、验收用历史脏数据误判 13 个缺陷、验收漏评论、提单缺 URL），本质是哲学15「声明=强制执行」在缺陷全生命周期未落地。",
+      "changed_files": [
+        "tech-stacks/functional/execution.md",
+        "tech-stacks/functional/report.md",
+        "contracts.json",
+        "schemas/story-index.schema.md",
+        "tools/verify-contracts.py",
+        "qalore:capability/qa-execution/SKILL.md",
+        "qalore:capability/qa-report/SKILL.md"
+      ]
+    },
+    {
+      "version": "2026-12-11-v1",
+      "date": "2026-12-11",
+      "summary": "execution.md 新增「缺陷提单规范」章节（4 条）：①标题一句话≤30字禁止堆砌；②描述结构化四段（复现/期望/实际/影响）；③附完整请求 URL+方法+参数（接口类缺陷缺 URL 无法定位）；④验收后评论留验收结论。来源：实战复盘（用户批评缺陷名称堆砌 + 开发反馈附 URL + 验收结论遗漏）。本条目已被 2026-12-11-v2 扩展取代。",
+      "changed_files": [
+        "tech-stacks/functional/execution.md"
+      ]
+    },
+    {
+      "version": "2026-12-08-v1",
+      "date": "2026-12-08",
+      "summary": "修复 verify-contracts.py 第10项「@档位」检查正则 bug：原正则 @([a-zA-Z0-9_-]+) 未区分参数位置的 @句柄 与值后缀位置的 @档位，导致 story 引入 @句柄（如 @task-name-input）后被误报为「未声明的档位」。改为 [0-9]+@([a-zA-Z0-9_-]+) 只匹配数字前缀的 @档位（如 14@mobile），@句柄 不再被误匹配。",
+      "changed_files": [
+        "tools/verify-contracts.py"
+      ]
+    },
+    {
+      "version": "2026-11-24-v1",
+      "date": "2026-11-24",
+      "summary": "设计逻辑文件类型补齐（双螺旋同步）：qa-understand 三信息源（text/design/technical）在 story 层补齐第三个内容文件「设计逻辑.md」，与业务逻辑（行为维度）、代码逻辑（实现维度）构成三角模型；design 适配器写入目标从业务逻辑迁至设计逻辑，明确职责边界（只产视觉断言，业务规则归 text）；audit 侧同步（handbook-audit 步骤4计数字段/步骤7原子变更纳入 DL + dependency-map 设计逻辑 producer-consumer 关系 + issue-taxonomy 传播检测模式）+ verify-contracts.py 计数字段纳入设计逻辑。",
+      "changed_files": [
+        "common/handbook.md",
+        "common/handbook-audit.md",
+        "tech-stacks/functional/story-formats.md",
+        "schemas/story-index.schema.md",
+        "tools/verify-contracts.py",
+        "qalore:capability/qa-understand/adapters/design.md",
+        "qalore:capability/qa-understand/adapters/synthesis.md",
+        "qalore:capability/qa-understand/SKILL.md",
+        "qalore:capability/qa-functional-test/SKILL.md",
+        "qalore:capability/qa-case-review/SKILL.md",
+        "audit:qalore-audit/dependency-map.md",
+        "audit:qalore-audit/issue-taxonomy.md"
+      ]
+    },
     {
       "version": "2026-11-23-v2",
       "date": "2026-11-23",
