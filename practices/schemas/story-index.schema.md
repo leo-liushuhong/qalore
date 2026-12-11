@@ -56,6 +56,8 @@
       "business_logic_changelog": "boolean — 业务逻辑.changelog.md 是否存在",
       "code_logic": "boolean — 代码逻辑.md 是否存在",
       "code_logic_changelog": "boolean — 代码逻辑.changelog.md 是否存在",
+      "design_logic": "boolean — 设计逻辑.md 是否存在",
+      "design_logic_changelog": "boolean — 设计逻辑.changelog.md 是否存在",
       "tc_count": "number — 测试用例数量，0 表示无用例",
       "pending_count": "number — 当前 [pending] 状态的待确认项数量，0 表示无待确认项"
     },
@@ -199,13 +201,14 @@
 
 ## 缺陷登记（defects，dependencies.json 内）
 
-`defects` 是外部缺陷系统登记的缺陷映射（需求 ↔ 缺陷 ID ↔ 状态快照），语义权威见 `tech-stacks/functional/report.md`，机器可判定不变式见 `contracts.json#defects`。
+`defects` 是外部缺陷系统登记的缺陷映射（需求 ↔ 缺陷 ID ↔ 状态快照），语义权威见 `tech-stacks/functional/execution.md`（缺陷提单/验收/评论）与 `tech-stacks/functional/report.md`（缺陷统计口径），机器可判定不变式见 `contracts.json#defects`。
 
-> 分层边界：真实 bug_id/title/status 只出现在本 story 文件；practices 层只放占位符（`{bug_id}`）。
+> 分层边界：真实 bug_id/title/status/url 只出现在本 story 文件；practices 层只放占位符（`{bug_id}`）。
 
 **最小结构：**
 
 ```jsonc
+"defects_scope_created_after": "{YYYY-MM-DD}",
 "defects": [{
   "bug_id": "{缺陷ID}", "title": "{缺陷标题}", "source": "{外部缺陷系统标识}",
   "status": "{状态}", "priority": "{优先级}", "serious_level": "{严重度}",
@@ -213,7 +216,7 @@
 }]
 ```
 
-**字段所有权：** `defects` 由 qa-report 沉淀（从外部缺陷系统拉取真实内容 + 状态快照）；qa-audit 校验一致性（bug_id/source/status 必填、mapped_to 指向存在的模块/功能点）。
+**字段所有权：** `defects` 由 qa-report 沉淀（从外部缺陷系统拉取真实内容 + 状态快照）；`defects_scope_created_after`（缺陷统计创建时间下界，本次需求缺陷统计口径）由 gateway 初始化项目时引导用户填写，qa-report 产出前校验非空；qa-audit 校验一致性（bug_id/source/status 必填、defects_scope_created_after 非空、mapped_to 指向存在的模块/功能点）。
 
 > `defects` 与 `unverifiable`（环境不可测约束）不同：`unverifiable` 记录「无法验证的环境问题」，`defects` 记录「已验证的外部缺陷」。与业务逻辑.md 断言 `[pending/resolved]` 状态也不同：后者是断言级内部待确认项，前者是需求级外部缺陷映射。
 
