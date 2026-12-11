@@ -167,6 +167,8 @@ def check_counting_formulas(story):
     """校验计数字段：tc_count / pending_count 与源数据一致（审计步骤4 C，递归遍历叶子模块）。"""
     problems = []
     total = 0
+    total_assert_sum = 0
+    total_tc_sum = 0
     for jf in glob.glob(os.path.join(story, "**", "index.json"), recursive=True):
         with open(jf, encoding="utf-8") as f:
             d = json.load(f)
@@ -192,10 +194,10 @@ def check_counting_formulas(story):
                         f"[tc_count] {rel}/{'/'.join(chain)}: 声明 {st['tc_count']}, 实际 {actual}"
                     )
 
-            # pending_count ← BL + CL 中 [pending] 行数
+            # pending_count ← BL + CL + DL 中 [pending] 行数
             if "pending_count" in st:
                 pend = 0
-                for kind in ("业务逻辑", "代码逻辑"):
+                for kind in ("业务逻辑", "代码逻辑", "设计逻辑"):
                     p = os.path.join(mdir, f"{mname}-功能-{kind}.md")
                     if os.path.exists(p):
                         with open(p, encoding="utf-8") as fh:
@@ -205,13 +207,14 @@ def check_counting_formulas(story):
                         f"[pending_count] {rel}/{'/'.join(chain)}: 声明 {st['pending_count']}, 实际 {pend}"
                     )
 
-            # BL/CL 头「断言：N 条」← 文件实际 [assert- 行数（contracts counting_formulas.bl/cl_header_assertions）
-            for kind in ("业务逻辑", "代码逻辑"):
+            # BL/CL/DL 头「断言：N 条」← 文件实际 [assert- 行数（contracts counting_formulas.bl/cl/dl_header_assertions）
+            for kind in ("业务逻辑", "代码逻辑", "设计逻辑"):
                 p = os.path.join(mdir, f"{mname}-功能-{kind}.md")
                 if os.path.exists(p):
                     with open(p, encoding="utf-8") as fh:
                         lines = fh.readlines()
                     actual_assert = sum(1 for ln in lines if "[assert-" in ln)
+                    total_assert_sum += actual_assert
                     header_decl = None
                     for ln in lines[:3]:
                         m2 = re.search(r"断言：(\d+) 条", ln)
@@ -229,6 +232,7 @@ def check_counting_formulas(story):
                 with open(tcfile, encoding="utf-8") as fh:
                     lines = fh.readlines()
                 actual_tc = sum(1 for ln in lines if ln.startswith("用例 ID："))
+                total_tc_sum += actual_tc
                 header_decl = None
                 for ln in lines[:3]:
                     m2 = re.search(r"用例总数：(\d+) 条", ln)
@@ -239,6 +243,11 @@ def check_counting_formulas(story):
                     problems.append(
                         f"[header_tc_total] {rel}/{'/'.join(chain)}/{mname}: 头部声明 {header_decl}, 实际 {actual_tc}"
                     )
+    # 断言-用例闭环（全局）：总用例数 ≥ 总断言数（用例沿变量维度拓扑展开，一断言可对应多用例；跨模块归属不影响全局总量）
+    if total_tc_sum < total_assert_sum:
+        problems.append(
+            f"[assert_tc_closure] 全局总用例数 {total_tc_sum} < 总断言数 {total_assert_sum}，断言更新后用例未同步（强制闭环）"
+        )
     return total, problems
 
 
@@ -406,7 +415,7 @@ def check_environment_qualifier(story):
     for f in glob.glob(os.path.join(story, "**", "*.md"), recursive=True):
         with open(f, encoding="utf-8") as fh:
             txt = fh.read()
-        for m in re.findall(r"→ 断言：.*?@([a-zA-Z0-9_-]+)", txt):
+        for m in re.findall(r"→ 断言：.*?[0-9]+@([a-zA-Z0-9_-]+)", txt):
             used.add(m)
     undefined = used - declared
     if undefined:
@@ -563,6 +572,8 @@ def check_data_fixtures_defects(story, contracts):
             status_enum = contracts.get("defects", {}).get("invariants", {}).get("status_enum")
             if st and status_enum and st not in status_enum:
                 problems.append(f"[defects] {rel}: 缺陷 status 非法：{st}")
+        if d.get("defects") and not d.get("defects_scope_created_after"):
+            problems.append(f"[defects] {rel}: 有 defects 但缺顶层字段 defects_scope_created_after（缺陷统计时间下界，qa-report 产出前阻断）")
     return total, problems
 
 
@@ -571,7 +582,8 @@ def check_reverse_schema(story):
     problems = []
     KNOWN_TOP = {
         "environments", "inputs", "unverifiable", "write_mocks",
-        "pending_impl", "out_of_scope", "data_fixtures", "defects"
+        "pending_impl", "out_of_scope", "data_fixtures", "defects",
+        "defects_scope_created_after"
     }
     total = 0
     for df in glob.glob(os.path.join(story, "**", "dependencies.json"), recursive=True):
