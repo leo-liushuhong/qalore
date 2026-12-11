@@ -122,7 +122,7 @@
     }
   },
   "defects": {
-    "authority_note": "外部缺陷系统登记的机器可判定契约。语义权威见 tech-stacks/functional/report.md，本段只放机器可判定的不变式；真实 bug_id/title/status 只出现在 story/{项目}/dependencies.json 的 defects 段。",
+    "authority_note": "外部缺陷系统登记的机器可判定契约。语义权威见 tech-stacks/functional/execution.md（缺陷提单/验收/评论）与 tech-stacks/functional/report.md（缺陷统计口径），本段只放机器可判定的不变式；真实 bug_id/title/status/url 只出现在 story/{项目}/dependencies.json 的 defects 段，practices 层只放占位符。",
     "invariants": {
       "bug_id_required": "defects[].bug_id 必填非空",
       "source_required": "defects[].source 必填（外部缺陷系统标识）",
@@ -135,7 +135,9 @@
         "暂不修复",
         "已关闭"
       ],
-      "status_enum_note": "对齐云效缺陷工作流 6 态；真实 status 值只出现在 story/{项目}/dependencies.json 的 defects 段"
+      "status_enum_note": "对齐外部缺陷系统工作流 6 态；真实 status 值只出现在 story/{项目}/dependencies.json 的 defects 段",
+      "scope_created_after_required": "dependencies.json 顶层 defects_scope_created_after 必填非空（本次需求缺陷统计的创建时间下界，语义见 report.md「缺陷统计口径」）；缺失 → qa-report 产出前阻断",
+      "acceptance_evidence_required": "缺陷验收结论必须绑定新触发的操作 + 新产生的记录（新流水号/新批次号/新明细 id），证明验收发生在修复之后（语义见 execution.md「验收真实性铁律」）；无新数据证据的验收结论判无效"
     }
   },
   "automation": {
