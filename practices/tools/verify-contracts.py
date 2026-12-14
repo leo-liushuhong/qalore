@@ -529,6 +529,15 @@ def check_data_fixtures_defects(story, contracts):
     valid_states = {"active", "stale", "cleaned"}
     valid_accept = {"pending", "accepted", "rejected"}
     valid_channels = {"api", "ui", "db"}
+    tc_ids = set()
+    for tcfile in glob.glob(os.path.join(story, "**", "*-功能-测试用例.md"), recursive=True):
+        try:
+            with open(tcfile, encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("用例 ID："):
+                        tc_ids.add(line.strip().split("：", 1)[-1].strip())
+        except Exception:
+            continue
     for df in glob.glob(os.path.join(story, "**", "dependencies.json"), recursive=True):
         rel = os.path.relpath(df, story)
         try:
@@ -572,6 +581,14 @@ def check_data_fixtures_defects(story, contracts):
             status_enum = contracts.get("defects", {}).get("invariants", {}).get("status_enum")
             if st and status_enum and st not in status_enum:
                 problems.append(f"[defects] {rel}: 缺陷 status 非法：{st}")
+            rtc = defect.get("related_tc")
+            if rtc is not None:
+                if not isinstance(rtc, list) or not all(isinstance(x, str) for x in rtc):
+                    problems.append(f"[defects] {rel}: 缺陷 related_tc 应为 TC ID 字符串列表")
+                else:
+                    for tc in rtc:
+                        if tc not in tc_ids:
+                            problems.append(f"[defects] {rel}: related_tc 引用了不存在的用例 {tc}")
         if d.get("defects") and not d.get("defects_scope_created_after"):
             problems.append(f"[defects] {rel}: 有 defects 但缺顶层字段 defects_scope_created_after（缺陷统计时间下界，qa-report 产出前阻断）")
     return total, problems
