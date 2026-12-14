@@ -129,6 +129,7 @@ practices_min_version: "2026-10-29-v4"
 | 用户描述含「评审/review/检查用例/审查用例」，或粘贴了 TC 内容要评审，或描述含「生成并评审」 | qa-case-review | 联动模式下须等 qa-understand 完成 |
 | 用户描述含「造数据/准备数据/前置数据/缺数据」，或 qa-execution 扫描出 SKIP/FAIL 前置缺口时联动 | `qa-data-prep` | — |
 | 用户描述含「执行/跑/运行+用例/测试/TC/模块」 | `qa-execution` | Playwright MCP 已配置（网关环境验证阶段检查） |
+| 用户描述含「验收/复测/回归+缺陷/修复」 | `qa-execution`（缺陷验收模式） | Playwright MCP 已配置（网关环境验证阶段检查） |
 | 用户描述含「测试报告/测试总结/出具报告/输出测试报告/测试报告模板」 | `qa-report` | qa-execution 完成后（聚合执行结果） |
 | 用户描述含「审计/体检/全面检查/审计 story/审计 practices/检查一致性/查漂移」 | `qa-audit` | — |
 
