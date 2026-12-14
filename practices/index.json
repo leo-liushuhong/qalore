@@ -1,8 +1,23 @@
 {
-  "version": "2026-12-11-v2",
+  "version": "2026-12-14-v1",
   "usage_hint": "先读此文件，按需读具体规范，禁止全量读取",
   "conflict_resolution": "规范冲突时，更具体的规范优先：项目特有规范 > 技术栈规范 > 通用规范",
   "changelog": [
+    {
+      "version": "2026-12-14-v1",
+      "date": "2026-12-14",
+      "summary": "缺陷验收围栏化（消除 workflow 堆砌，纯 fence + capability）：①contracts.json#defects 新增三条验收围栏不变式——acceptance_evidence_freshness（证据时间>修复部署时间，堵历史脏数据误判）+ acceptance_proactive_trigger（聚合/落账/透传类缺陷须主动造数）+ related_tc（关联回归用例 ID 引用闭环，消除 report.md 悬空引用）；②execution.md 验收节补三围栏语义（证据新鲜性/主动造数/回归 1-hop 基线）；③schema 缺陷登记段登记 related_tc；④cases.md 测试维度定性为 6 种封闭集（消除「项目约定扩展」开放逃逸口）；⑤verify-contracts.py 第14项补 related_tc 引用闭环校验；⑥qa-execution SKILL 补「缺陷验收模式」思考哲学（修复有效性判断三围栏）+ practices_min_version 升至 2026-12-14-v1；⑦qa-audit SKILL 修复机器校验项数 18→19 计数漂移；⑧网关路由表补「验收/复测+缺陷」意图。audit 侧同步：dependency-map 对齐版本 + contracts 缺陷验收围栏消费关系 + issue-taxonomy 补 stale 数据/悬空引用案例 + 闭合集第 2 次验证。根因：实战缺陷验收用部署前旧数据误判、相关场景回归靠直觉、related_tc 悬空、18/19 项漂移——本质是「缺陷验收」散落无路由、围栏未机器化、workflow 堆砌倾向（哲学「加步骤≠加能力」）。",
+      "changed_files": [
+        "tech-stacks/functional/execution.md",
+        "tech-stacks/functional/cases.md",
+        "contracts.json",
+        "schemas/story-index.schema.md",
+        "tools/verify-contracts.py",
+        "qalore:capability/qa-execution/SKILL.md",
+        "qalore:capability/qa-audit/SKILL.md",
+        "qalore:SKILL.md"
+      ]
+    },
     {
       "version": "2026-12-11-v2",
       "date": "2026-12-11",
