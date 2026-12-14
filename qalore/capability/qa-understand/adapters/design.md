@@ -70,7 +70,18 @@
 
 ## 写入目标格式
 
-遵循 `{practices_path}/tech-stacks/functional/story-formats.md`「业务逻辑文件」格式规范。设计类断言行末 `| upd:{日期}` 后追加 `[来源:design]`，供 synthesis 区分来源。
+遵循 `{practices_path}/tech-stacks/functional/story-formats.md`「设计逻辑文件」格式规范。设计类断言行末 `| upd:{日期}` 后追加 `[来源:design]`，供 synthesis 区分来源。
+
+---
+
+## 职责边界（视觉维度 vs 行为维度）
+
+设计适配器只产出**视觉维度**断言（UI 存在性/文案/样式/交互反馈，四镜头），写入「设计逻辑文件」。设计稿（含代码化设计稿）中的**业务规则**（权限判定逻辑、参数取值范围、校验规则等）本质是「产品规则的代码化表达」，属**行为维度**，不归设计适配器产出：
+
+- 产品文档已描述该规则 → 由 text 适配器产出（业务逻辑.md），设计适配器不重复产
+- 产品文档未描述、仅设计稿有 → 由 text 适配器补业务逻辑（标注来源）或登记待确认项
+
+设计适配器的「交互与反馈」镜头只产 **UI 交互反馈**（点击/操作 → 弹窗/提示文案/跳转，`message-contains`/`url-contains`），**不产业务规则**（权限判定、参数取值、校验逻辑）。
 
 ---
 
@@ -82,15 +93,15 @@
 【待沉淀】
 | 文件 | 路径 | 操作 | 变更摘要 |
 |------|------|------|---------|
-| {模块名}-功能-业务逻辑.md | {story_path}/{项目}/{容器链}/{模块}/ | {新建/3.1新增/3.2更新} | {UI 断言变更摘要} |
-| {模块名}-功能-业务逻辑.changelog.md | {story_path}/{项目}/{容器链}/{模块}/ | 只增不删 | {YYYY-MM-DD}（设计稿）{操作摘要} |
+| {模块名}-功能-设计逻辑.md | {story_path}/{项目}/{容器链}/{模块}/ | {新建/3.1新增/3.2更新} | {UI 断言变更摘要} |
+| {模块名}-功能-设计逻辑.changelog.md | {story_path}/{项目}/{容器链}/{模块}/ | 只增不删 | {YYYY-MM-DD}（设计稿）{操作摘要} |
 | index.json | {story_path}/{项目}/ | patch | {变更字段摘要} |
 | dependencies.json | {story_path}/{项目}/ | patch | inputs={交接块「输入依赖」条目}，unverifiable={交接块「不可测约束」DEP 条目}（有则更新，无则不改；格式见 schemas/story-index.schema.md「依赖登记」） |
 ```
 
 **写入规程：**
-- 业务逻辑.md 按「断言变更规则」操作（见 handbook.md）；每条新增/更新断言行末附 `| upd:{日期} [来源:design]`；功能点节头刷新 `> last-upd:{日期}`
+- 设计逻辑.md 按「断言变更规则」操作（见 handbook.md）；每条新增/更新断言行末附 `| upd:{日期} [来源:design]`；页面节头刷新 `> last-upd:{日期}`
 - 内容文件写入后必须同步追加 changelog（见 `tech-stacks/functional/changelog.md`）
-- index.json 声明字段：`prd_version`（若有版本信号）、`status.pending_count`、`last_updated`（`assert_seq` 已在 ID 分配阶段实时更新）
+- index.json 声明字段：`prd_version`（若有版本信号）、`status.design_logic`、`status.design_logic_changelog`、`status.pending_count`、`last_updated`（`assert_seq` 已在 ID 分配阶段实时更新）
 
 **多源（文本 + 技术 + 设计同时运行）：** 本节不输出独立的【待沉淀】，执行结果传入 synthesis.md 统一输出。
