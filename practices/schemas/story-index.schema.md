@@ -212,7 +212,8 @@
 "defects": [{
   "bug_id": "{缺陷ID}", "title": "{缺陷标题}", "source": "{外部缺陷系统标识}",
   "status": "{状态}", "priority": "{优先级}", "serious_level": "{严重度}",
-  "assignee": "{负责人}", "mapped_to": ["{模块/功能点}"], "snapshot_at": "{YYYY-MM-DD}"
+  "assignee": "{负责人}", "mapped_to": ["{模块/功能点}"], "snapshot_at": "{YYYY-MM-DD}",
+  "related_tc": ["TC-{PREFIX}-{seq}"]
 }]
 ```
 
