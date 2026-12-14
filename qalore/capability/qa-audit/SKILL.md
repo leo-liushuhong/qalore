@@ -26,7 +26,7 @@ practices_min_version: "2026-10-29-v7"
 ```
 1. 机器校验（必须第一步）：
    python3 {practices_path}/tools/verify-contracts.py
-   → 覆盖 18 项：assert_seq 数据 / 断言类型数据 / assert_seq 副本语义 /
+   → 覆盖 19 项：assert_seq 数据 / 断言类型数据 / assert_seq 副本语义 /
      断言类型计数副本 / 计数字段（tc_count·pending_count）/ ID 规则 / index.json 版本一致性 /
      依赖登记（prod 排除·秘密脱敏·写 mock 确认标记）/ 外部工具（probe 必填·cli 探测）/
     @档位合法性 / audit 依赖图对齐（practices version == dependency-map 对齐版本，且 audit 版本字段存在且格式合法）/
@@ -37,6 +37,7 @@ practices_min_version: "2026-10-29-v7"
     定位表闭环（@句柄 ↔ locators.json 双向引用）/
     能力验证状态（data_fixtures 实例数·code_logic 模块数，报告非阻断）/
     依赖图完整性（声明 practices_min_version 的 capability 必须在依赖图有记录）
+   用例质量（维度合法值/message-contains 误用/断言紧跟/优先级合法值）
    → 记录全部 ❌ 项，作为审计报告第一部分
 
 2. 语义审计（脚本无法覆盖的部分）：
