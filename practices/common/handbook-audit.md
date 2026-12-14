@@ -108,9 +108,9 @@
   3. 不一致 → 数据漂移，标记差异
 
 计数字段清单：
-  - pending_count ← BL.md + CL.md 中 [pending] 行数
+  - pending_count ← BL.md + CL.md + DL.md 中 [pending] 行数
   - tc_count       ← TC.md 中 用例 ID：TC- 出现次数
-  - assert_seq     ← BL.md + CL.md 中最大 assert ID 序号 + 1
+  - assert_seq     ← BL.md + CL.md + DL.md 中最大 assert ID 序号 + 1
   - BL 头部增量    ← BL changelog 声称的断言数变更（如"31→47"）vs BL 文件新旧版本断言数差异
                    若 changelog 无计数声明 → 标记「changelog 缺少计数声明」
   - 用例 ID 连续性 ← TC.md 中用例 ID 序号无重复（唯一）；允许 3.3 删除导致的缺号，ID 不复用（2026-10-22 起）
@@ -193,6 +193,7 @@
 从字段所有权表和写入规程提取所有原子对：
   BL.md 写入  → pending_count 同步更新
   CL.md 写入  → pending_count 同步更新
+  DL.md 写入  → pending_count 同步更新
   TC.md 写入  → tc_count 同步更新
   assert 分配 → assert_seq 同步更新
   内容文件写入 → changelog 同步追加
