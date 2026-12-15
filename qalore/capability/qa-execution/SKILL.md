@@ -45,6 +45,7 @@ practices_min_version: "2026-12-14-v1"
 4. 装载测试资源（执行前）：
    - 从 dependencies.json 装载执行资源（环境/账号/DB/档位），边界与降级见 handbook.md「执行期资源装载」
    - 环境导航、账号鉴权、DB 连接、档位切换的具体动作依据执行上下文自主完成
+   - UI 测试登录态：按企业规范装载（见 contracts.json#enterprise.login_state + practices/{企业}/login-state.md）——token 有效注入 session 绕过登录；缺失/过期用密码重登刷新并原子写回；未登记账号仅会话/任务级临时缓存、单任务结束丢弃
    - 装载失败的资源相关断言 → SKIP + 原因（不现编资源/凭证）
 
 4.5 解析元素定位 + 选择器存在性快照：
