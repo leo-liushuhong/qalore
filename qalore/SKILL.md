@@ -34,6 +34,7 @@ practices_min_version: "2026-10-29-v4"
 1. **路径约束**：practices_path / story_path 必须从 `~/.dsh/qalore-config.json` 读取，不得硬编码、推断或猜测
 2. **能力约束**：未在可用列表中的 capability 不得执行，不得用通用测试知识替代
 3. **项目约束**：项目名必须由用户明确（对话中明确提及，或从文档中唯一识别），不得自行假设
+4. **沉淀定位约束**：沉淀 story 内容时按「企业 → 项目 → 子模块 → 模块」四级路径定位（见 contracts.json#enterprise.precipitation），不跳级、不错乱；每级名称字符串完全相等才确认，无法唯一识别暂停向用户确认；容器不承载内容
 
 ---
 
@@ -132,6 +133,7 @@ practices_min_version: "2026-10-29-v4"
 | 用户描述含「验收/复测/回归+缺陷/修复」 | `qa-execution`（缺陷验收模式） | Playwright MCP 已配置（网关环境验证阶段检查） |
 | 用户描述含「测试报告/测试总结/出具报告/输出测试报告/测试报告模板」 | `qa-report` | qa-execution 完成后（聚合执行结果） |
 | 用户描述含「审计/体检/全面检查/审计 story/审计 practices/检查一致性/查漂移」 | `qa-audit` | — |
+| 用户描述含「优化测试模型/自迭代/检查模型盲区/沉淀优化方法」 | `qa-audit`（自迭代优化模式） | — |
 
 **多 capability 执行顺序约束：**
 - 同会话同时触发 qa-understand 和 qa-functional-test → 先执行 qa-understand，待 `【测试意图已提炼】` 交接块产出后，再执行 qa-functional-test
@@ -144,6 +146,8 @@ practices_min_version: "2026-10-29-v4"
 **多模块任务调度：** 网关完成路由和上下文注入后，不介入模块间的迭代调度。多模块任务的执行节奏（逐模块推进、何时输出产物）由 qa-functional-test 自主驱动，遵循 handbook.md「多模块任务规范」章节。
 
 **写回后审计提醒（批次边界）：** 本会话若产生 story 变更（断言修改/用例新增/changelog 追加），任务收尾时必须声明是否已触发 qa-audit（story 一致性审计）；未触发需说明理由。practices/capability 变更时另触发 qalore-audit（系统自迭代审计）。此提醒在「任务收尾」批次边界触发，非逐条 edit 触发。
+
+**任务收尾自迭代检查（Spec C 触发判据）：** 任务收尾自动扫描 或 用户命令「优化测试模型/检查模型盲区」，命中盲区信号即进入自迭代优化（见 qalore-audit「五条不变式」）；无信号 → 收尾声明「本次无 spec 缺陷」。盲区信号对齐七类问题：机制缺失/歧义、覆盖/传播缺口、契约不符、术语残留、业务混入、结构破损、时序错乱。**AI 执行失误（spec 明确但未遵守）非盲区。**
 
 ---
 
