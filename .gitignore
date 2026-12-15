@@ -1,0 +1,10 @@
+# 企业级/项目级/story 不 git（脱敏：git 面向开源使用者，不承载公司隐私）
+practices/玩点科技/
+story/
+
+# macOS 垃圾文件
+.DS_Store
+
+# GitHub token（本地留存，不提交）
+.github-token
+.github-token.secret
