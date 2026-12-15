@@ -1,5 +1,5 @@
 {
-  "contracts_version": "2026-10-30-v14",
+  "contracts_version": "2026-12-14-v1",
   "authority_note": "本文件是机器可判定契约的唯一权威源。verify-contracts.py 据此校验所有副本（SKILL.md / adapters / practices .md）与 story 数据的一致性。任何副本不得复制本文件中的定义内容，只能引用（写「见 contracts.json#xxx」）。",
   "assert_seq": {
     "storage_semantics": "下一个待分配的 assert 序号 = 已分配最大序号 + 1，初始为 1",
@@ -229,5 +229,39 @@
     "authority_note": "UI 元素定位的机器可判定契约。语义权威见 tech-stacks/functional/execution.md「@句柄」章节；本段只放机器可判定的不变式。分层边界：真实选择器只出现在 story/{项目}/locators.json，practices 层只放占位符。",
     "reference_closure": "断言中的 @句柄 必须在 locators.json 有定义（正向）；locators.json 中的 selector 必须被至少一条断言引用（反向）",
     "naming_rule": "@小写字母-连字符，项目内唯一；与 @档位 后缀区分（@句柄在参数位置，@档位在值后缀位置）"
+  },
+  "enterprise": {
+    "authority_note": "企业级分层契约（practices/story 三级分层：公共级/企业级/项目级）。verify 据此校验企业内容未误入公共级、路由键合法、登录态字段契约。语义权威见 practices/{企业}/login-state.md、practices/{企业}/defect-channels.md，本段只放机器可判定不变式。",
+    "routing": {
+      "route_key": "story/{企业}/{项目} 提取企业名 + 项目名",
+      "layers": {
+        "公共规范": "基线，总是可用",
+        "企业规范": "覆盖/补充公共规范（practices/{企业}/）",
+        "项目规范": "覆盖/补充企业规范（practices/{企业}/{项目}/）"
+      },
+      "override": "下层覆盖上层同规则，未覆盖继承上层"
+    },
+    "precipitation": {
+      "authority_note": "沉淀定位不变式（写 story 的路由规则，非执行步骤）。语义权威见 qalore/SKILL.md 网关路由识别章节。",
+      "four_level_path": "企业 → 项目 → 子模块 → 模块",
+      "no_skip": "层级定位从粗到细，不跳级、不错乱",
+      "exact_match": "每级名称与目录名/模块名字符串完全相等才确认；无法唯一识别 → 暂停向用户确认",
+      "container_pass_through": "模块在容器下必经容器定位；容器不承载内容",
+      "enterprise_resource_scope": "企业资源归企业根，不进项目/模块"
+    },
+    "enterprise_markers": [
+      "登录态绕过/token 后门",
+      "内部 API 端点",
+      "内部测试账号池",
+      "内部平台通道名",
+      "企业名/项目名真实值"
+    ],
+    "login_state": {
+      "authority_note": "登录态字段契约（企业级）。accounts 条目扩展 login_token_ref + token_expires_at，语义权威见 practices/{企业}/login-state.md。",
+      "atomic_pair": "login_token_ref 与 token_expires_at 成对出现",
+      "secret_masking": "token 不得明文，只允许 secret: 引用（复用 dependencies.invariants.secret_masking）",
+      "expiry_authority": "now > token_expires_at 为过期唯一判据",
+      "temporary_cache": "未登记账号 token 生命周期 = 单任务会话，不落盘"
+    }
   }
 }

@@ -1,8 +1,21 @@
 {
-  "version": "2026-12-14-v1",
+  "version": "2026-12-14-v2",
   "usage_hint": "先读此文件，按需读具体规范，禁止全量读取",
   "conflict_resolution": "规范冲突时，更具体的规范优先：项目特有规范 > 技术栈规范 > 通用规范",
   "changelog": [
+    {
+      "version": "2026-12-14-v2",
+      "date": "2026-12-14",
+      "summary": "三级 spec 架构落地（公共级/企业级/项目级分层 + 登录态生命周期 + 缺陷双通道 + 自迭代优化协议）：①contracts.json 新增 enterprise 段——routing（story/{企业}/{项目} 三级路由 L0→L1→L2 逐级覆盖）、enterprise_markers（脱敏判据清单，verify 据此阻断企业内容误入公共级）、login_state（login_token_ref↔token_expires_at 原子对 + now>expires_at 过期唯一权威 + 临时缓存=单任务）+ contracts_version 升至 2026-12-14-v1；②新增企业级 practices/玩点科技/（login-state.md 登录态生命周期 + defect-channels.md 缺陷平台双通道 + 企业 index.json）；③qa-execution 补 UI 测试登录态装载（token 注入绕过登录/过期密码重登刷新/未登记账号临时缓存）；④qa-functional-test 补覆盖拓扑第一轮强制（通道轴+边界值为第一轮强制展开项）；⑤网关补任务收尾自迭代检查（C0 触发，七类对齐信号）；⑥qalore-audit 补自迭代优化协议（C1-C6 六步 + 八维检查契约）。story 侧：各项目整体迁入 story/玩点科技/ 企业级目录。根因：practices 无公共/企业分层致 token 后门有泄漏开源风险、缺陷通道/登录态无 spec、自迭代优化方法未 spec 化致每次人工 query 推动——本质是「三级分层缺失 + 自迭代方法未 spec 化」。",
+      "changed_files": [
+        "contracts.json",
+        "qalore:SKILL.md",
+        "qalore:capability/qa-execution/SKILL.md",
+        "qalore:capability/qa-functional-test/SKILL.md",
+        "qalore-audit:SKILL.md",
+        "story:玩点科技/*"
+      ]
+    },
     {
       "version": "2026-12-14-v1",
       "date": "2026-12-14",
