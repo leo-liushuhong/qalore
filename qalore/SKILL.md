@@ -112,7 +112,7 @@ practices_min_version: "2026-10-29-v4"
 - 有疑问时暂停向用户确认，不自行决定粒度
 
 **模块容器（module_group，可选）：**
-- 容器 = 按菜单/功能域对模块的分组，**不是模块**，不承载断言/用例（无 tc_prefix/assert_seq/status）
+- 容器 = 按菜单/功能域对模块的分组，**不是模块**，不承载测试点/用例（无 tc_prefix/testpoint_seq/status）
 - 用户描述「按某菜单/某分组组织」或现有 story 已存在容器时使用；判别不变式见 schema 与 contracts.json#module_group
 
 识别项目名后检查 story 目录：
@@ -145,7 +145,7 @@ practices_min_version: "2026-10-29-v4"
 
 **多模块任务调度：** 网关完成路由和上下文注入后，不介入模块间的迭代调度。多模块任务的执行节奏（逐模块推进、何时输出产物）由 qa-functional-test 自主驱动，遵循 handbook.md「多模块任务规范」章节。
 
-**写回后审计提醒（批次边界）：** 本会话若产生 story 变更（断言修改/用例新增/changelog 追加），任务收尾时必须声明是否已触发 qa-audit（story 一致性审计）；未触发需说明理由。practices/capability 变更时另触发 qalore-audit（系统自迭代审计）。此提醒在「任务收尾」批次边界触发，非逐条 edit 触发。
+**写回后审计提醒（批次边界）：** 本会话若产生 story 变更（测试点修改/用例新增/changelog 追加），任务收尾时必须声明是否已触发 qa-audit（story 一致性审计）；未触发需说明理由。practices/capability 变更时另触发 qalore-audit（系统自迭代审计）。此提醒在「任务收尾」批次边界触发，非逐条 edit 触发。
 
 **任务收尾自迭代检查（Spec C 触发判据）：** 任务收尾自动扫描 或 用户命令「优化测试模型/检查模型盲区」，命中盲区信号即进入自迭代优化（见 qalore-audit「五条不变式」）；无信号 → 收尾声明「本次无 spec 缺陷」。盲区信号对齐七类问题：机制缺失/歧义、覆盖/传播缺口、契约不符、术语残留、业务混入、结构破损、时序错乱。**AI 执行失误（spec 明确但未遵守）非盲区。**
 
@@ -166,7 +166,7 @@ playwright_mcp_available = {true/false}   ← 依赖体检：Playwright MCP 是�
 	yunxiao_mcp_available = {true/false}  ← 依赖体检：缺陷系统 MCP 是否在可用工具列表中；不可用时 qa-report 的缺陷数据标「待拉取」
 执行环境 URL        = {用户提供，或从 story/{项目}/dependencies.json 的 environments[].web_url 读取（fallback：story/index.json 的 test_url 字段）}
 依赖登记            = {story/{项目}/dependencies.json 的路径（不存在时为 null，各 capability 按需读取）}
-置信度标注必填      = {true}  ← 断言产出契约：qa-understand/qa-functional-test 产出断言时必标置信度；qa-execution 按标注分流（低置信度→校准，高置信度→验证，无标注默认验证）
+置信度标注必填      = {true}  ← 测试点产出契约：qa-understand/qa-functional-test 产出测试点时必标置信度；qa-execution 按标注分流（低置信度→校准，高置信度→验证，无标注默认验证）
 ```
 
 多个 capability 同时触发时，各自读取 SKILL.md，共享同一套注入变量。

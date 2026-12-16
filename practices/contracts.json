@@ -1,10 +1,10 @@
 {
   "contracts_version": "2026-12-16-v2",
   "authority_note": "本文件是机器可判定契约的唯一权威源。verify-contracts.py 据此校验所有副本（SKILL.md / adapters / practices .md）与 story 数据的一致性。任何副本不得复制本文件中的定义内容，只能引用（写「见 contracts.json#xxx」）。",
-  "assert_seq": {
+  "testpoint_seq": {
     "storage_semantics": "下一个待分配的 assert 序号 = 已分配最大序号 + 1，初始为 1",
-    "allocation_rule": "读 assert_seq 直接作为新 ID 起点，分配完成后 assert_seq = 新最大序号 + 1",
-    "verify_formula": "assert_seq == max(所有 assert ID) + 1"
+    "allocation_rule": "读 testpoint_seq 直接作为新 ID 起点，分配完成后 testpoint_seq = 新最大序号 + 1",
+    "verify_formula": "testpoint_seq == max(所有 assert ID) + 1"
   },
   "assertion_types": {
     "authority_file": "tech-stacks/functional/execution.md",
@@ -45,8 +45,8 @@
   "counting_formulas": {
     "tc_count": "grep -c \"^用例 ID：\" {TC文件}",
     "pending_count": "BL pending 数 + CL pending 数",
-    "bl_header_assertions": "grep -c \"[assert-\" {BL文件}",
-    "cl_header_assertions": "grep -c \"[assert-\" {CL文件}",
+    "bl_header_testpoints": "grep -c \"[testpoint-\" {BL文件}",
+    "cl_header_testpoints": "grep -c \"[testpoint-\" {CL文件}",
     "tc_header_total": "grep -c \"^用例 ID：\" {TC文件}"
   },
   "id_rules": {
@@ -56,13 +56,13 @@
     "tc_id_continuity": "无重复（唯一）；允许 3.3 删除导致的缺号，ID 不复用"
   },
   "module_group": {
-    "authority_note": "模块容器（module_group）的机器可判定不变式。容器只做分组，不承载断言/用例；verify-contracts.py 据此校验 story index.json 的容器结构合法性与递归遍历。",
-    "discriminator": "kind == 'module_group' ⟺ 有 sub_modules ⟺ 无 tc_prefix/mm_short_id/assert_seq/status",
+    "authority_note": "模块容器（module_group）的机器可判定不变式。容器只做分组，不承载测试点/用例；verify-contracts.py 据此校验 story index.json 的容器结构合法性与递归遍历。",
+    "discriminator": "kind == 'module_group' ⟺ 有 sub_modules ⟺ 无 tc_prefix/mm_short_id/testpoint_seq/status",
     "leaf_invariant": "无 kind（叶子模块）⟺ 无 sub_modules ⟺ 有 tc_prefix",
     "container_forbidden": [
       "tc_prefix",
       "mm_short_id",
-      "assert_seq",
+      "testpoint_seq",
       "status"
     ],
     "nesting": "sub_modules 可递归嵌套容器（建议 ≤2 层）；叶子模块内容文件路径 = story/{项目}/{容器链}/{叶子模块}/{叶子模块}-功能-*.md"
@@ -78,7 +78,7 @@
   },
   "module_granularity": {
     "authority_note": "模块粒度阈值机器可判定契约。语义权威见 tech-stacks/functional/cases.md「模块拆分协议」。",
-    "threshold": "status.tc_count > 200 或 assert_seq > 200 → 强提示「疑似粒度过粗」；> 400 → 阻断（须拆分后才可继续该模块用例设计）"
+    "threshold": "status.tc_count > 200 或 testpoint_seq > 200 → 强提示「疑似粒度过粗」；> 400 → 阻断（须拆分后才可继续该模块用例设计）"
   },
   "dependencies": {
     "authority_note": "本段是依赖登记（story/{项目}/dependencies.json）机器可判定契约的唯一权威源。verify-contracts.py 据此校验依赖登记数据与访问方法合规性。副本（handbook.md / execution.md / story-formats.md / 各 capability SKILL.md）只引用，不复制定义。",
@@ -116,7 +116,7 @@
       ]
     },
     "invariants": {
-      "reference_closure": "每条依赖须被至少一个断言/用例引用；用例引用的依赖必须存在",
+      "reference_closure": "每条依赖须被至少一个测试点/用例引用；用例引用的依赖必须存在",
       "secret_masking": "密码/token 不得明文出现在任何字段（含 note 等自由文本）的值中，只允许 secret: 引用或占位符；token 过期时间字段（*_expires* / *_expires_at 等）是时间戳/日期非秘密，豁免明文检查",
       "prod_exclusion": "environment.id == prod ⟹ executable == false",
       "secret_ref_resolution": "credential_ref 格式 secret:{项目}/{账号名}；解析目标由宿主环境提供（环境变量或本地 secret 文件）；不可解析 → 资源相关断言 SKIP（不阻断、不现编凭证）",
@@ -241,7 +241,7 @@
   },
   "locators": {
     "authority_note": "UI 元素定位的机器可判定契约。语义权威见 tech-stacks/functional/execution.md「@句柄」章节；本段只放机器可判定的不变式。分层边界：真实选择器只出现在 story/{项目}/locators.json，practices 层只放占位符。",
-    "reference_closure": "断言中的 @句柄 必须在 locators.json 有定义（正向）；locators.json 中的 selector 必须被至少一条断言引用（反向）",
+    "reference_closure": "测试点中的 @句柄 必须在 locators.json 有定义（正向）；locators.json 中的 selector 必须被至少一条测试点引用（反向）",
     "naming_rule": "@小写字母-连字符，项目内唯一；与 @档位 后缀区分（@句柄在参数位置，@档位在值后缀位置）"
   },
   "enterprise": {

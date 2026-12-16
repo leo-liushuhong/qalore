@@ -3,7 +3,7 @@
 qalore 契约一致性校验脚本。
 
 校验三件事：
-1. story 数据满足契约（assert_seq == max+1、断言类型合法、tc_count 一致）
+1. story 数据满足契约（testpoint_seq == max+1、断言类型合法、tc_count 一致）
 2. 所有副本（SKILL.md / adapters / practices .md）与 contracts.json 一致
 3. 单一权威源（同一语义不出现第二个"定义"）
 
@@ -62,8 +62,8 @@ def iter_leaf_modules(modules, path=()):
             yield path + (name,), m
 
 
-def check_assert_seq_data(story):
-    """校验 story 数据：assert_seq == max(assert ID) + 1（递归遍历叶子模块）。"""
+def check_testpoint_seq_data(story):
+    """校验 story 数据：testpoint_seq == max(assert ID) + 1（递归遍历叶子模块）。"""
     problems = []
     total = 0
     for jf in glob.glob(os.path.join(story, "**", "index.json"), recursive=True):
@@ -74,19 +74,19 @@ def check_assert_seq_data(story):
         base = os.path.dirname(jf)
         rel = os.path.relpath(jf, story)
         for chain, m in iter_leaf_modules(d.get("modules", {})):
-            if "assert_seq" not in m:
+            if "testpoint_seq" not in m:
                 continue
             total += 1
             mx = 0
             mdir = os.path.join(base, *chain)
             for mf in glob.glob(os.path.join(mdir, "*-功能-*.md")):
                 with open(mf, encoding="utf-8") as f:
-                    ids = re.findall(r"\[assert-[A-Z]+-(\d+)\]", f.read())
+                    ids = re.findall(r"\[testpoint-[A-Z]+-(\d+)\]", f.read())
                 if ids:
                     mx = max(mx, max(int(x) for x in ids))
             expect = mx + 1
-            if m["assert_seq"] != expect:
-                problems.append(f"[assert_seq 数据] {rel}/{'/'.join(chain)}: assert_seq={m['assert_seq']}, 应为 {expect}")
+            if m["testpoint_seq"] != expect:
+                problems.append(f"[testpoint_seq 数据] {rel}/{'/'.join(chain)}: testpoint_seq={m['testpoint_seq']}, 应为 {expect}")
     return total, problems
 
 
@@ -110,8 +110,8 @@ def check_assertion_types(story, contracts):
     return len(used), problems
 
 
-def check_assert_seq_copies(practices, skill, contracts):
-    """校验 assert_seq 语义副本：所有出现点语义应与 contracts 一致（max+1）。"""
+def check_testpoint_seq_copies(practices, skill, contracts):
+    """校验 testpoint_seq 语义副本：所有出现点语义应与 contracts 一致（max+1）。"""
     problems = []
     skill_dir = skill if skill else ""
     roots = [practices]
@@ -128,10 +128,10 @@ def check_assert_seq_copies(practices, skill, contracts):
                 lines = fh.readlines()
             for i, line in enumerate(lines):
                 # 检测"初始为 0"（旧语义：最大序号从 0 起）
-                if "assert_seq" in line and "初始为 0" in line:
-                    problems.append(f"[assert_seq 副本] {os.path.relpath(f, '/')}:{i+1} 仍是旧语义（初始为 0，应为初始 1）")
+                if "testpoint_seq" in line and "初始为 0" in line:
+                    problems.append(f"[testpoint_seq 副本] {os.path.relpath(f, '/')}:{i+1} 仍是旧语义（初始为 0，应为初始 1）")
                 # 检测"当前最大序号"（旧语义）
-                if "assert_seq" in line and "当前最大序号" in line and "已分配的最大" not in line:
+                if "testpoint_seq" in line and "当前最大序号" in line and "已分配的最大" not in line:
                     pass  # 留给人审，启发式不强
     return problems
 
@@ -155,8 +155,8 @@ def check_assertion_type_copies(practices, skill, contracts):
             continue
         with open(f, encoding="utf-8") as fh:
             txt = fh.read()
-        # 找"定义的 N 种范围内"或"N 种断言"等
-        counts = re.findall(r"(\d+)\s*种(?:范围|断言)", txt)
+        # 找"定义的 N 种范围内"或"N 种测试点"等
+        counts = re.findall(r"(\d+)\s*种(?:范围|测试点)", txt)
         for c in counts:
             if int(c) != expected_count:
                 problems.append(f"[断言类型计数] {os.path.relpath(f, '/')} 声明 {c} 种，应为 {expected_count} 种")
@@ -167,7 +167,7 @@ def check_counting_formulas(story):
     """校验计数字段：tc_count / pending_count 与源数据一致（审计步骤4 C，递归遍历叶子模块）。"""
     problems = []
     total = 0
-    total_assert_sum = 0
+    total_testpoint_sum = 0
     total_tc_sum = 0
     for jf in glob.glob(os.path.join(story, "**", "index.json"), recursive=True):
         with open(jf, encoding="utf-8") as f:
@@ -207,23 +207,23 @@ def check_counting_formulas(story):
                         f"[pending_count] {rel}/{'/'.join(chain)}: 声明 {st['pending_count']}, 实际 {pend}"
                     )
 
-            # BL/CL/DL 头「断言：N 条」← 文件实际 [assert- 行数（contracts counting_formulas.bl/cl/dl_header_assertions）
+            # BL/CL/DL 头「测试点：N 条」← 文件实际 [testpoint- 行数（contracts counting_formulas.bl/cl/dl_header_testpoints）
             for kind in ("业务逻辑", "代码逻辑", "设计逻辑"):
                 p = os.path.join(mdir, f"{mname}-功能-{kind}.md")
                 if os.path.exists(p):
                     with open(p, encoding="utf-8") as fh:
                         lines = fh.readlines()
-                    actual_assert = sum(1 for ln in lines if "[assert-" in ln)
-                    total_assert_sum += actual_assert
+                    actual_assert = sum(1 for ln in lines if "[testpoint-" in ln)
+                    total_testpoint_sum += actual_assert
                     header_decl = None
                     for ln in lines[:3]:
-                        m2 = re.search(r"断言：(\d+) 条", ln)
+                        m2 = re.search(r"测试点：(\d+) 条", ln)
                         if m2:
                             header_decl = int(m2.group(1))
                             break
                     if header_decl is not None and header_decl != actual_assert:
                         problems.append(
-                            f"[header_assertions] {rel}/{'/'.join(chain)}/{kind}: 头部声明 {header_decl}, 实际 {actual_assert}"
+                            f"[header_testpoints] {rel}/{'/'.join(chain)}/{kind}: 头部声明 {header_decl}, 实际 {actual_assert}"
                         )
 
             # TC 头「用例总数：N 条」← 文件实际「用例 ID：」行数（contracts counting_formulas.tc_header_total）
@@ -243,10 +243,10 @@ def check_counting_formulas(story):
                     problems.append(
                         f"[header_tc_total] {rel}/{'/'.join(chain)}/{mname}: 头部声明 {header_decl}, 实际 {actual_tc}"
                     )
-    # 断言-用例闭环（全局）：总用例数 ≥ 总断言数（用例沿变量维度拓扑展开，一断言可对应多用例；跨模块归属不影响全局总量）
-    if total_tc_sum < total_assert_sum:
+    # 测试点-用例闭环（全局）：总用例数 ≥ 总测试点数（用例沿变量维度拓扑展开，一测试点可对应多用例；跨模块归属不影响全局总量）
+    if total_tc_sum < total_testpoint_sum:
         problems.append(
-            f"[assert_tc_closure] 全局总用例数 {total_tc_sum} < 总断言数 {total_assert_sum}，断言更新后用例未同步（强制闭环）"
+            f"[testpoint_tc_closure] 全局总用例数 {total_tc_sum} < 总测试点数 {total_testpoint_sum}，测试点更新后用例未同步（强制闭环）"
         )
     return total, problems
 
@@ -369,7 +369,7 @@ def check_dependencies(story, contracts):
         for wm in d.get("write_mocks", []):
             if not wm.get("confirmed_by") or not wm.get("confirmed_date"):
                 problems.append(f"[dependencies] {rel}: 写 mock '{wm.get('id', '?')}' 缺确认标记（confirmed_by/confirmed_date）")
-        # DB 连接闭环：TC 文件 db 断言的「连接」参数必须存在于 databases[].ref
+        # DB 连接闭环：TC 文件 db 测试点的「连接」参数必须存在于 databases[].ref
         refs = set()
         for env in d.get("environments", []):
             for db in env.get("databases", []):
@@ -406,7 +406,7 @@ def check_external_tools(contracts):
 
 
 def check_environment_qualifier(story):
-    """校验 '@档位' 后缀：story 断言使用的档位须在 dependencies.json 的 device_profiles 内声明。"""
+    """校验 '@档位' 后缀：story 测试点使用的档位须在 dependencies.json 的 device_profiles 内声明。"""
     problems = []
     declared = set()
     for df in glob.glob(os.path.join(story, "**", "dependencies.json"), recursive=True):
@@ -486,7 +486,7 @@ def check_module_group_structure(story):
                     total += 1
                     if m.get("kind") != "module_group":
                         problems.append(f"[module_group] {rel}/{chain}: 有 sub_modules 但 kind != 'module_group'")
-                    for forbidden in ("tc_prefix", "mm_short_id", "assert_seq", "status"):
+                    for forbidden in ("tc_prefix", "mm_short_id", "testpoint_seq", "status"):
                         if forbidden in m:
                             problems.append(f"[module_group] {rel}/{chain}: 容器不得含 {forbidden}")
                     walk(m["sub_modules"], path + (name,))
@@ -625,7 +625,7 @@ def check_reverse_schema(story):
 
 
 def check_locators(story):
-    """定位表双向闭环（审计方案1）：断言 @句柄 ↔ locators.json。"""
+    """定位表双向闭环（审计方案1）：测试点 @句柄 ↔ locators.json。"""
     problems = []
     defined = {}
     for lf in glob.glob(os.path.join(story, "**", "locators.json"), recursive=True):
@@ -646,10 +646,10 @@ def check_locators(story):
             used.add("@" + m)
     for u in used:
         if u not in defined:
-            problems.append(f"[locators] 断言引用 {u} 但 locators.json 无定义")
+            problems.append(f"[locators] 测试点引用 {u} 但 locators.json 无定义")
     for h in defined:
         if h not in used:
-            problems.append(f"[locators] locators.json 定义 {h} 但无断言引用（死定位）")
+            problems.append(f"[locators] locators.json 定义 {h} 但无测试点引用（死定位）")
     return len(defined), problems
 
 
@@ -754,7 +754,7 @@ def check_enterprise_markers(practices, contracts):
 
 
 def check_module_granularity(story):
-    """模块粒度阈值（第 21 项）：assert_seq/tc_count>400 强提示「须拆分」、>200 强提示、空壳模块强提示。拆分是结构变更须用户确认，verify 仅提示不阻断。语义见 contracts.json#module_granularity / module_integrity。"""
+    """模块粒度阈值（第 21 项）：testpoint_seq/tc_count>400 强提示「须拆分」、>200 强提示、空壳模块强提示。拆分是结构变更须用户确认，verify 仅提示不阻断。语义见 contracts.json#module_granularity / module_integrity。"""
     warns = []
     # 空壳 + pending_impl/out_of_scope 登记 = 合法（全局读取所有 dependencies.json 的登记模块集合）
     registered = set()
@@ -775,22 +775,22 @@ def check_module_granularity(story):
         rel = os.path.relpath(jf, story)
         for chain, m in iter_leaf_modules(d.get("modules", {})):
             st = m.get("status", {})
-            aseq = m.get("assert_seq", 0)
+            aseq = m.get("testpoint_seq", 0)
             tcc = st.get("tc_count", 0)
             bl = st.get("business_logic", False)
             name = "/".join(chain)
             leaf = chain[-1] if chain else name
             if aseq > 400 or tcc > 400:
-                warns.append(f"[粒度] {rel}/{name}: assert_seq={aseq}/tc_count={tcc} 超过阈值 400（须拆分，结构变更待用户确认）")
+                warns.append(f"[粒度] {rel}/{name}: testpoint_seq={aseq}/tc_count={tcc} 超过阈值 400（须拆分，结构变更待用户确认）")
             elif aseq > 200 or tcc > 200:
-                warns.append(f"[粒度] {rel}/{name}: assert_seq={aseq}/tc_count={tcc} 疑似粒度过粗（建议拆分）")
+                warns.append(f"[粒度] {rel}/{name}: testpoint_seq={aseq}/tc_count={tcc} 疑似粒度过粗（建议拆分）")
             if tcc == 0 and bl and leaf not in registered:
                 warns.append(f"[粒度] {rel}/{name}: tc_count=0 且 business_logic=true（空壳模块，BL 无 TC 覆盖）")
     return len(warns), warns
 
 
 def check_tc_quality(story):
-    """用例质量校验（机器可判定）：①测试维度合法值（提示）②message-contains 误用（提示）③预期后紧跟断言（提示）④优先级合法值（阻断）。
+    """用例质量校验（机器可判定）：①测试维度合法值（提示）②message-contains 误用（提示）③预期后紧跟测试点（提示）④优先级合法值（阻断）。
 
     合法维度 = 标准 4 种 + 扩展 2 种「状态」「权限」（cases.md 测试维度章节）；但测试维度是 AI 自由扩展字段，
     不同项目有不同约定（如「交互反馈」「正向（通道）」等），非标准维度仅提示供人工复核，不阻断。
@@ -823,7 +823,7 @@ def check_tc_quality(story):
                 while j < len(lines) and not lines[j].strip():
                     j += 1
                 if j < len(lines) and "→ 断言：" not in lines[j]:
-                    warns.append(f"[TC质量] {rel} 第{i+1}行: 预期后未紧跟断言")
+                    warns.append(f"[TC质量] {rel} 第{i+1}行: 预期后未紧跟测试点")
             m2 = re.match(r"^优先级：(P[0-9])$", s)
             if m2 and m2.group(1) not in valid_prio:
                 problems.append(f"[TC质量] {rel}: 优先级非法：{m2.group(1)}")
@@ -844,9 +844,9 @@ def main():
 
     all_problems = []
 
-    # 1. assert_seq 数据
-    total, probs = check_assert_seq_data(story)
-    print(f"\n[1] assert_seq 数据（{total} 模块）: {'✅' if not probs else '❌'}")
+    # 1. testpoint_seq 数据
+    total, probs = check_testpoint_seq_data(story)
+    print(f"\n[1] testpoint_seq 数据（{total} 模块）: {'✅' if not probs else '❌'}")
     all_problems.extend(probs)
 
     # 2. 断言类型数据
@@ -854,9 +854,9 @@ def main():
     print(f"[2] 断言类型数据（{used} 种在用）: {'✅' if not probs else '❌'}")
     all_problems.extend(probs)
 
-    # 3. assert_seq 副本语义
-    probs = check_assert_seq_copies(practices, skill, contracts)
-    print(f"[3] assert_seq 副本语义: {'✅' if not probs else '❌'}")
+    # 3. testpoint_seq 副本语义
+    probs = check_testpoint_seq_copies(practices, skill, contracts)
+    print(f"[3] testpoint_seq 副本语义: {'✅' if not probs else '❌'}")
     all_problems.extend(probs)
 
     # 4. 断言类型计数副本
@@ -934,7 +934,7 @@ def main():
     print(f"[18] 依赖图完整性（{total} 个 capability）: {'✅' if not probs else '❌'}")
     all_problems.extend(probs)
 
-    # 19. 用例质量校验（维度合法值/message-contains 误用/断言紧跟/优先级合法值）
+    # 19. 用例质量校验（维度合法值/message-contains 误用/测试点紧跟/优先级合法值）
     total, tc_probs, tc_warns = check_tc_quality(story)
     print(f"[19] 用例质量（{total} 个 TC 文件）: {'✅' if not tc_probs else '❌ 阻断 ' + str(len(tc_probs)) + ' 处'}")
     all_problems.extend(tc_probs)

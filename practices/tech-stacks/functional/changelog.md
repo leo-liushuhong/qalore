@@ -2,7 +2,7 @@
 
 ---
 
-## 断言 changelog 格式
+## 测试点 changelog 格式
 
 适用于 `{模块名}-功能-业务逻辑.changelog.md` 和 `{模块名}-功能-代码逻辑.changelog.md`（文件命名见 `story-formats.md`「业务逻辑 changelog 文件」和「代码逻辑 changelog 文件」章节）。
 

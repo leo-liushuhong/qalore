@@ -15,7 +15,7 @@
 | `description` | string | 是 | 产品一句话描述，面向谁、核心子系统 |
 | `sub_projects` | object | 是 | 子项目名 → 相对路径（指向该子项目的 index.json） |
 
-**product_router 只做路由**，不含 `modules` / `assert_seq` / `tc_count` 等项目级字段，也不含子项目的模块明细。agent 进入产品目录：先读 product_router 获取子项目列表 → 按需进入子项目 index.json 读模块明细。
+**product_router 只做路由**，不含 `modules` / `testpoint_seq` / `tc_count` 等项目级字段，也不含子项目的模块明细。agent 进入产品目录：先读 product_router 获取子项目列表 → 按需进入子项目 index.json 读模块明细。
 
 ---
 
@@ -37,7 +37,7 @@
     "description": "string — 模块一句话描述，面向谁、核心职责",
     "tc_prefix": "string — TC ID 前缀，2-5 个大写字母，注册后不可变",
     "mm_short_id": "string — 模块脑图短 ID（= TC 前缀全小写），2-5 个小写字母，注册后不可变",
-    "assert_seq": "number — 下一个待分配的 assert 序号（= 已分配最大序号 + 1），初始为 1（机器校验见 contracts.json#assert_seq）",
+    "testpoint_seq": "number — 下一个待分配的 assert 序号（= 已分配最大序号 + 1），初始为 1（机器校验见 contracts.json#testpoint_seq）",
     "prd_version": "string — 业务逻辑基于的 PRD 版本（无版本时写「未关联版本」占位）",
     "depends_on": {
       "{模块名}": ["string — 本模块调用的该模块的具体组件/服务/接口名"]
@@ -68,7 +68,7 @@
 
 ## 模块容器（module_group）
 
-当项目需要按菜单/功能域对模块分组时，可在 `modules` 中使用容器节点。容器只做分组，不承载断言/用例；断言 ID、TC 前缀、用例计数均只存在于叶子模块。
+当项目需要按菜单/功能域对模块分组时，可在 `modules` 中使用容器节点。容器只做分组，不承载测试点/用例；测试点 ID、TC 前缀、用例计数均只存在于叶子模块。
 
 ```json
 {
@@ -88,7 +88,7 @@
 
 | 判定 | 条件 |
 |------|------|
-| 是容器 | `kind == "module_group"` ⟺ 有 `sub_modules` ⟺ 无 `tc_prefix`/`mm_short_id`/`assert_seq`/`status` |
+| 是容器 | `kind == "module_group"` ⟺ 有 `sub_modules` ⟺ 无 `tc_prefix`/`mm_short_id`/`testpoint_seq`/`status` |
 | 是叶子模块 | 无 `kind` ⟺ 无 `sub_modules` ⟺ 有 `tc_prefix` |
 
 **语义边界：**
@@ -105,12 +105,12 @@
 | `description`（模块级）| gateway（新建模块时，可随后由 qa-understand 补充）| qa-understand | 模块创建 / qa-understand 执行 |
 | `last_updated`（项目级）| 各 capability（每次写入后同步更新）| 各 capability | 每次 story 写入 |
 | `prd_version` | qa-understand（文本适配器）| qa-understand（文本适配器）| qa-understand 执行 |
-| `depends_on` | qa-understand（代码适配器，从上下游断言聚合）| qa-understand（代码适配器，每次写入含跨模块标签的上下游断言后重建）| qa-understand 执行 |
-| `business_related` | qa-understand（文本或代码适配器，从上下游断言聚合）| qa-understand（每次写入含跨模块标签的上下游断言后重建）| qa-understand 执行 |
+| `depends_on` | qa-understand（代码适配器，从上下游测试点聚合）| qa-understand（代码适配器，每次写入含跨模块标签的上下游测试点后重建）| qa-understand 执行 |
+| `business_related` | qa-understand（文本或代码适配器，从上下游测试点聚合）| qa-understand（每次写入含跨模块标签的上下游测试点后重建）| qa-understand 执行 |
 | `tc_prefix` | gateway/qa-understand（模块创建时，用户确认后预注册）| 不变（注册后不可变）| 模块创建 / 首次 TC 生成（未注册则补注册） |
 | `mm_short_id` | gateway/qa-understand（模块创建时，用户确认后预注册）| 不变（注册后不可变）| 模块创建 / 首次 .mm 输出（未注册则补注册） |
 | `code_paths` | qa-understand（代码适配器）| qa-understand（代码适配器）| qa-understand 执行 |
-| `assert_seq` | qa-understand（text 或 code 适配器）| qa-understand（每次分配新 ID 后**立即更新**，不等【待沉淀】统一写入）| 断言 ID 分配时 |
+| `testpoint_seq` | qa-understand（text 或 code 适配器）| qa-understand（每次分配新 ID 后**立即更新**，不等【待沉淀】统一写入）| 测试点 ID 分配时 |
 | `status.business_logic` | qa-understand（文本适配器）| qa-understand（文本适配器）| 首次 BL.md 创建 |
 | `status.business_logic_changelog` | qa-understand（文本适配器）| qa-understand（文本适配器）| 首次 BL changelog 创建 |
 | `status.code_logic` | qa-understand（代码适配器）| qa-understand（代码适配器）| 首次 CL.md 创建 |
@@ -128,7 +128,7 @@
 - 只追加/更新自己所有权的字段，禁止覆盖他人字段
 - 禁止删除已有模块条目
 - 未发生变更的字段不写入声明
-- `assert_seq` 特殊规则：每个适配器完成 ID 分配后**立即**更新此字段（不等【待沉淀】确认），确保跨适配器 ID 续接不受 context 压缩影响
+- `testpoint_seq` 特殊规则：每个适配器完成 ID 分配后**立即**更新此字段（不等【待沉淀】确认），确保跨适配器 ID 续接不受 context 压缩影响
 
 ---
 
@@ -138,9 +138,9 @@
 
 | 类 | 含义 | 供血对象 |
 |---|---|---|
-| `input` | 输入依赖（源）：文档/设计稿/代码，帮助理解 | 需求理解 → 断言 |
+| `input` | 输入依赖（源）：文档/设计稿/代码，帮助理解 | 需求理解 → 测试点 |
 | `execution` | 执行依赖（地基）：环境/地址/账号/DB/范围 | 用例 → 执行 |
-| `unverifiable` | 不可测约束：官方硬逻辑/等不了时间的场景 | 断言 → 用例（可测性判定） |
+| `unverifiable` | 不可测约束：官方硬逻辑/等不了时间的场景 | 测试点 → 用例（可测性判定） |
 
 **最小结构：**
 
@@ -183,7 +183,7 @@
 ```jsonc
 "data_fixtures": {
   "factories": [{
-    "id": "{工厂ID}", "name": "{人类可读名}", "serves": "{服务哪些断言场景}",
+    "id": "{工厂ID}", "name": "{人类可读名}", "serves": "{服务哪些测试点场景}",
     "channel": "api|ui|db", "entry": "{造数入口}",
     "payload_template": "{载荷模板占位符}", "preconditions": ["{前置条件}"],
     "creates": "{造出什么}", "verify": "{验证方式}", "rollback": "{还原方式}"
@@ -221,13 +221,13 @@
 
 **字段所有权：** `defects` 由 qa-report 沉淀（从外部缺陷系统拉取真实内容 + 状态快照）；`defects_scope_created_after`（缺陷统计创建时间下界，本次需求缺陷统计口径）由 gateway 初始化项目时引导用户填写，qa-report 产出前校验非空；qa-audit 校验一致性（bug_id/source/status 必填、defects_scope_created_after 非空、mapped_to 指向存在的模块/功能点）。
 
-> `defects` 与 `unverifiable`（环境不可测约束）不同：`unverifiable` 记录「无法验证的环境问题」，`defects` 记录「已验证的外部缺陷」。与业务逻辑.md 断言 `[pending/resolved]` 状态也不同：后者是断言级内部待确认项，前者是需求级外部缺陷映射。
+> `defects` 与 `unverifiable`（环境不可测约束）不同：`unverifiable` 记录「无法验证的环境问题」，`defects` 记录「已验证的外部缺陷」。与业务逻辑.md 测试点 `[pending/resolved]` 状态也不同：后者是测试点级内部待确认项，前者是需求级外部缺陷映射。
 
 ---
 
 ## 元素定位表（locators.json）
 
-`story/{项目名}/locators.json` 是** UI 元素定位**的单一权威，承载断言中 `@句柄` 到真实选择器的映射。机器可判定契约见 `contracts.json#locators`，语义权威见 `tech-stacks/functional/execution.md`「@句柄」章节。
+`story/{项目名}/locators.json` 是** UI 元素定位**的单一权威，承载测试点中 `@句柄` 到真实选择器的映射。机器可判定契约见 `contracts.json#locators`，语义权威见 `tech-stacks/functional/execution.md`「@句柄」章节。
 
 > **职责边界**：locators.json 只承载 **UI 元素定位**（CSS/test-id/role）；接口路径、DB 字段、账号、档位等**后端资源定位**继续由 `dependencies.json` 承载（`environments[].api_url` / `databases[]` / `accounts[]` / `device_profiles[]`），不得混入 locators.json。
 
@@ -250,7 +250,7 @@
 | `strategy` | string | 是 | 定位策略（css / testid / role） |
 | `module` | string | 是 | 归属叶子模块名 |
 
-**字段所有权：** 句柄由 qa-understand（design 适配器）产出断言时生成 + 首次定位；`selector` 由 qa-execution 执行发现漂移时回写；qa-audit 校验双向闭环（`@句柄` 都有定义 / selector 都被引用）。
+**字段所有权：** 句柄由 qa-understand（design 适配器）产出测试点时生成 + 首次定位；`selector` 由 qa-execution 执行发现漂移时回写；qa-audit 校验双向闭环（`@句柄` 都有定义 / selector 都被引用）。
 
 ---
 
@@ -262,8 +262,8 @@
 |--------|------|-----------|------|
 | TC 前缀 | `tc_prefix`（2-5 大写字母） | 项目内 | `AGT` |
 | 脑图短 ID | `mm_short_id`（2-5 小写字母 = 前缀小写） | 项目内 | `agt` |
-| 断言 ID | `[assert-{PREFIX}-{seq}]` | 模块内 | `[assert-AGT-001]` |
+| 测试点 ID | `[testpoint-{PREFIX}-{seq}]` | 模块内 | `[testpoint-AGT-001]` |
 | 语义句柄（定位） | `@小写-连字符`，出现在**选择器参数位置** | 项目内 | `element-text(@metric-card, "x")` |
 | 档位后缀 | `@档位`，出现在**期望值后缀位置** | 环境声明内 | `element-font-size(.title, 14@mobile)` |
 
-> 关键区分：`@语义句柄` 在断言**参数位置**，`@档位` 在断言**值后缀位置**，位置天然不同，不共用同一语义。
+> 关键区分：`@语义句柄` 在测试点**参数位置**，`@档位` 在测试点**值后缀位置**，位置天然不同，不共用同一语义。

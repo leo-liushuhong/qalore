@@ -26,7 +26,7 @@ practices_min_version: "2026-10-29-v7"
 ```
 1. 机器校验（必须第一步）：
    python3 {practices_path}/tools/verify-contracts.py
-   → 覆盖 19 项：assert_seq 数据 / 断言类型数据 / assert_seq 副本语义 /
+   → 覆盖 19 项：testpoint_seq 数据 / 断言类型数据 / testpoint_seq 副本语义 /
      断言类型计数副本 / 计数字段（tc_count·pending_count）/ ID 规则 / index.json 版本一致性 /
      依赖登记（prod 排除·秘密脱敏·写 mock 确认标记）/ 外部工具（probe 必填·cli 探测）/
     @档位合法性 / audit 依赖图对齐（practices version == dependency-map 对齐版本，且 audit 版本字段存在且格式合法）/
@@ -37,7 +37,7 @@ practices_min_version: "2026-10-29-v7"
     定位表闭环（@句柄 ↔ locators.json 双向引用）/
     能力验证状态（data_fixtures 实例数·code_logic 模块数，报告非阻断）/
     依赖图完整性（声明 practices_min_version 的 capability 必须在依赖图有记录）
-   用例质量（维度合法值/message-contains 误用/断言紧跟/优先级合法值）
+   用例质量（维度合法值/message-contains 误用/测试点紧跟/优先级合法值）
    → 记录全部 ❌ 项，作为审计报告第一部分
 
 2. 语义审计（脚本无法覆盖的部分）：
@@ -50,7 +50,7 @@ practices_min_version: "2026-10-29-v7"
    - 步骤15  跨模块引用一致性（含悬空引用静态扫描）
    - 步骤17  subagent 分层合规（practices 只含「是什么」，capability 只含「怎么做」）
    - 步骤18  环境可用性一致性（机器探测：跑 external_tools probe ↔ 目标环境实际接线）
-   - 步骤19  依赖一致性（依赖↔用例引用闭环、账号边界 ⊇ 用例角色声明、输入依赖↔断言来源可追溯）
+   - 步骤19  依赖一致性（依赖↔用例引用闭环、账号边界 ⊇ 用例角色声明、输入依赖↔测试点来源可追溯）
    其余步骤（1-6、9-12、14、16）中可由脚本判定的部分已被 verify-contracts.py 覆盖，
    仍剩余的人工判断部分按 handbook-audit.md 原文执行，不得省略。
 
@@ -66,9 +66,9 @@ practices_min_version: "2026-10-29-v7"
 ## 一、机器校验
 | 检查项 | 结果 |
 |-------|------|
-| assert_seq 数据 | ✅/❌ |
+| testpoint_seq 数据 | ✅/❌ |
 | 断言类型数据 | ✅/❌ |
-| assert_seq 副本语义 | ✅/❌ |
+| testpoint_seq 副本语义 | ✅/❌ |
 | 断言类型计数副本 | ✅/❌ |
 | 计数字段 | ✅/❌ |
 | ID 规则 | ✅/❌ |

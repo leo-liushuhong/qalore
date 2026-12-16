@@ -83,7 +83,7 @@
 ```
   - kind 字段必须为固定值 product_router（区分项目 index.json）
   - sub_projects 中每个子项目相对路径指向的 index.json 必须存在（os.path.exists）
-  - product_router 不得含 modules / assert_seq / tc_count 等项目级字段（只做路由）
+  - product_router 不得含 modules / testpoint_seq / tc_count 等项目级字段（只做路由）
   - 反向：含 kind=product_router 的目录，其 index.json 不得被当作普通项目（modules 缺失不应误报为「项目未初始化」）
 ```
 
@@ -110,15 +110,15 @@
 计数字段清单：
   - pending_count ← BL.md + CL.md + DL.md 中 [pending] 行数
   - tc_count       ← TC.md 中 用例 ID：TC- 出现次数
-  - assert_seq     ← BL.md + CL.md + DL.md 中最大 assert ID 序号 + 1
-  - BL 头部增量    ← BL changelog 声称的断言数变更（如"31→47"）vs BL 文件新旧版本断言数差异
+  - testpoint_seq     ← BL.md + CL.md + DL.md 中最大 assert ID 序号 + 1
+  - BL 头部增量    ← BL changelog 声称的测试点数变更（如"31→47"）vs BL 文件新旧版本测试点数差异
                    若 changelog 无计数声明 → 标记「changelog 缺少计数声明」
   - 用例 ID 连续性 ← TC.md 中用例 ID 序号无重复（唯一）；允许 3.3 删除导致的缺号，ID 不复用（2026-10-22 起）
-  - 断言-用例闭环 ← 每条断言所在的功能点节（BL `## 功能点`）至少被 1 条用例「功能点」字段（路径）覆盖；机制见 cases.md#TC 覆盖验证（功能点路径匹配，**非** [assert-ID] 直接引用；2026-10-27 修正）
+  - 测试点-用例闭环 ← 每条测试点所在的功能点节（BL `## 功能点`）至少被 1 条用例「功能点」字段（路径）覆盖；机制见 cases.md#TC 覆盖验证（功能点路径匹配，**非** [testpoint-ID] 直接引用；2026-10-27 修正）
 
 操作语义一致性（ID 类字段，2026-10-27 起）：
-  - 对每个「ID 类字段」（assert_seq / tc_count / 用例序号），既查存储值（字段值是否正确），也查操作指令（所有写入该字段的 capability/adapter 的操作描述是否与语义一致）
-  - assert_seq 操作语义 ← text.md / code.md / qa-functional-test 中的分配指令应为「读续接起点直接作新 ID，分配后设为新最大 + 1」（见 contracts.json#assert_seq），不得出现「读最大序号再 +1」的旧描述
+  - 对每个「ID 类字段」（testpoint_seq / tc_count / 用例序号），既查存储值（字段值是否正确），也查操作指令（所有写入该字段的 capability/adapter 的操作描述是否与语义一致）
+  - testpoint_seq 操作语义 ← text.md / code.md / qa-functional-test 中的分配指令应为「读续接起点直接作新 ID，分配后设为新最大 + 1」（见 contracts.json#testpoint_seq），不得出现「读最大序号再 +1」的旧描述
 ```
 
 **适用范围**：全部 `story/{项目}/index.json` 的**叶子模块** `status` 字段（递归展开 module_group 的 sub_modules，容器无 status）+ 对应的内容文件。
@@ -137,7 +137,7 @@
   4. 合规率 != 100% → 逐项列出不合规实例
 
 关键规则清单：
-  - changelog 断言格式           ← 所有 *changelog.md 文件
+  - changelog 测试点格式           ← 所有 *changelog.md 文件
   - TC 来源标记规则              ← 所有测试用例.md 中备注含"实现待确认"或位于代码独立节
   - mm_short_id 规则             ← 所有 story index.json 模块条目
   - 置信度标注单一权威           ← story-formats.md 全文（查重复定义）
@@ -151,7 +151,7 @@
                                  注意：practices/index.json changelog 中的 story: 路径引用是历史数据，不在此规则范围内
                                  注意：practices 格式示例中的占位符（如 {项目名}、{模块名}）不视为污染
                                  注意：框架术语（agent=AI代理、gateway=qalore网关、mcp=MCP协议、skill=DSH skill、
-                                       credential=凭证引用、member=角色档位、标签=断言/测试平台标签）不属业务内容
+                                       credential=凭证引用、member=角色档位、标签=测试点/测试平台标签）不属业务内容
 	  - subagent prompt 模板完整性   ← cloud-sync.md「subagent 执行约束」章节
 	                                 检查：硬约束是否覆盖全部 practices 规则
 	                                 检查：标识符速查是否与同文件「字段 Identifier 速查表」一致
@@ -195,11 +195,11 @@
   CL.md 写入  → pending_count 同步更新
   DL.md 写入  → pending_count 同步更新
   TC.md 写入  → tc_count 同步更新
-  assert 分配 → assert_seq 同步更新
+  assert 分配 → testpoint_seq 同步更新
   内容文件写入 → changelog 同步追加
   跨模块波及   → 1-hop 模块 BL 同步更新
     — 若模块 A 的 BL changelog 含删除/废弃条目，且模块 B（∈ A.business_related ∪ A.depends_on）
-      的 BL 文件中含引用被删除对象的断言，则 B 的 BL changelog 应有同期的 3.2 更新条目
+      的 BL 文件中含引用被删除对象的测试点，则 B 的 BL changelog 应有同期的 3.2 更新条目
     — 无 → 标记「跨模块原子性断裂」
 
 对每个原子对：
@@ -323,7 +323,7 @@
 
 **目标**：所有存在"权威源→副本"关系的文件对，副本内容与权威源一致。副本不是便利——是待偿还的同步债务。
 
-**前置（机器校验）：** 先运行 `python3 {practices_path}/tools/verify-contracts.py`，自动校验 contracts.json 中的机器可判定契约（assert_seq 语义、断言类型清单、计数公式、ID 规则）与 story 数据及所有副本的一致性。脚本通过后，再执行下方的人工语义检查（脚本无法覆盖的语义漂移）。
+**前置（机器校验）：** 先运行 `python3 {practices_path}/tools/verify-contracts.py`，自动校验 contracts.json 中的机器可判定契约（testpoint_seq 语义、断言类型清单、计数公式、ID 规则）与 story 数据及所有副本的一致性。脚本通过后，再执行下方的人工语义检查（脚本无法覆盖的语义漂移）。
 
 ```
 1. 扫描 practices 生态，识别所有"权威-副本"关系：
@@ -334,7 +334,7 @@
    — 章节标题计数：handbook-*.md 实际步骤/哲学数量 → 标题中的数字
    — 标记状态：context 标记注册表（handbook.md）→ 各 SKILL.md 中对标记的引用
    — 断言类型权威-副本：execution.md（权威源）→ cases.md / qa-execution SKILL.md / qa-functional-test SKILL.md（「N 种」计数与类型名清单一致性）
-   — assert_seq 权威-副本：contracts.json（单一权威源）→ schema / handbook / audit / story-formats / qa-understand SKILL.md / qa-functional-test SKILL.md / text.md / code.md / bootstrap（存储语义「= 最大 + 1」与操作语义「读续接起点直接作新 ID」一致性）
+   — testpoint_seq 权威-副本：contracts.json（单一权威源）→ schema / handbook / audit / story-formats / qa-understand SKILL.md / qa-functional-test SKILL.md / text.md / code.md / bootstrap（存储语义「= 最大 + 1」与操作语义「读续接起点直接作新 ID」一致性）
 
 2. 对每个关系：
    — 提取权威源的当前状态（字段类型、步骤数量、版本格式等）
@@ -347,7 +347,7 @@
    — 副本中使用了与权威源不一致的示例格式
 
 4. 单一权威源检查：
-   — 机器可判定的契约（assert_seq / 断言类型 / 计数公式 / ID 规则）只允许一个权威定义（contracts.json）
+   — 机器可判定的契约（testpoint_seq / 断言类型 / 计数公式 / ID 规则）只允许一个权威定义（contracts.json）
    — 发现第二个"定义"（完整复制语义，而非「见 contracts.json#xxx」引用）→ 标记「重复定义」，应改为引用
 ```
 
@@ -421,7 +421,7 @@
 
 ### 步骤15：跨模块引用一致性（O）
 
-**目标**：当某个模块的 BL 变更涉及删除/废弃/重命名对象时，所有通过 `business_related` 或 `depends_on` 显式关联的模块中引用该对象的断言被同步更新。
+**目标**：当某个模块的 BL 变更涉及删除/废弃/重命名对象时，所有通过 `business_related` 或 `depends_on` 显式关联的模块中引用该对象的测试点被同步更新。
 
 ```
 触发条件（从 BL changelog 中检测以下关键词的条目）：
@@ -432,20 +432,20 @@
 1. 从触发条目中提取被变更的对象标识（角色名/功能点名/入口名/模块名）
 2. 对每个被变更对象：
    — 扫描当前模块 business_related + depends_on 中列出的所有模块 BL 文件
-   — 搜索引用该对象的断言行（文本匹配 或 [模块::功能点] 标签匹配）
+   — 搜索引用该对象的测试点行（文本匹配 或 [模块::功能点] 标签匹配）
    — 存在引用 → 检查该模块的 BL changelog 在同日期或之后是否有对应 3.2 更新条目
-   — 无对应更新 → 标记「跨模块波及遗漏：{模块}::{断言ID} 引用了被删除的 {对象}」
+   — 无对应更新 → 标记「跨模块波及遗漏：{模块}::{测试点ID} 引用了被删除的 {对象}」
 3. 对每个被删除/废弃对象：
    — 扫描当前模块自身的 BL 文件
-   — 搜索引用该对象的断言行（排除本次变更中已标记 3.3 删除的）
-   — 存在未被删除的引用 → 标记「模块内波及遗漏：{断言ID} 仍引用已废弃的 {对象}」
+   — 搜索引用该对象的测试点行（排除本次变更中已标记 3.3 删除的）
+   — 存在未被删除的引用 → 标记「模块内波及遗漏：{测试点ID} 仍引用已废弃的 {对象}」
 
 4. 静态悬空引用扫描（不依赖删除/重命名事件，2026-10-27 起）：
    — 对每个**叶子模块**的 `business_related`（格式 {模块名}::{功能点名}）与 `depends_on`（key = 模块名）；引用目标「模块名」恒为**叶子模块名**（容器不作为引用目标）
    — 提取被引用模块名，检查其是否存在于当前项目 index.json 的叶子模块集合中（递归展开 module_group 的 sub_modules）
    — 不存在 → 标记「悬空引用：{源模块} → {目标模块}（目标模块不存在）」
    — 被引用模块存在时，对 `business_related` 的功能点名（"::" 后段）在该模块 BL 中搜索
-     → 无匹配断言行 → 标记「悬空功能点引用：{源模块} → {目标模块}::{功能点名}」
+     → 无匹配测试点行 → 标记「悬空功能点引用：{源模块} → {目标模块}::{功能点名}」
    — 此检查与删除/重命名事件无关，可随时静态执行；命中即记录，不判定对错，供人工确认
 
 判断原则：
@@ -583,7 +583,7 @@
 
 ### 步骤19：依赖一致性（S）
 
-**目标**：story 依赖登记（`dependencies.json`）与断言/用例之间引用闭环，账号边界覆盖用例角色声明，输入依赖可追溯到断言来源。机器可判定部分（prod 排除 / 秘密脱敏 / 写 mock 确认标记 / 凭证解析格式 / 可执行环境 web_url / DB 连接闭环）由 verify-contracts.py 第 8 项覆盖；本步骤补脚本无法覆盖的语义一致性。
+**目标**：story 依赖登记（`dependencies.json`）与测试点/用例之间引用闭环，账号边界覆盖用例角色声明，输入依赖可追溯到测试点来源。机器可判定部分（prod 排除 / 秘密脱敏 / 写 mock 确认标记 / 凭证解析格式 / 可执行环境 web_url / DB 连接闭环）由 verify-contracts.py 第 8 项覆盖；本步骤补脚本无法覆盖的语义一致性。
 
 ```
 1. 引用闭环（正向：依赖 → 用例）：
@@ -596,8 +596,8 @@
    — 用例声明的角色（admin/member/无权限/越权）在 dependencies.json 的 accounts 中有映射
    — 缺映射 → 标记「账号档位缺失：用例声明 {角色} 但无对应账号」
 4. 输入依赖可追溯：
-   — dependencies.json 的 inputs 条目与断言/待确认项的来源标注（官方文档/需求文档/推断）一致
-   — 断言标了「官方文档」但 inputs 无对应条目 → 标记「输入依赖断裂」
+   — dependencies.json 的 inputs 条目与测试点/待确认项的来源标注（官方文档/需求文档/推断）一致
+   — 测试点标了「官方文档」但 inputs 无对应条目 → 标记「输入依赖断裂」
 5. 写 mock 合法性（脚本覆盖确认标记后的人工侧）：
    — 写 mock 声明是否满足安全围栏五边界（环境白名单/数据白名单/可还原/已声明/已确认）
    — 副作用是否可接受 → 由人类拍板，AI 只做形式核对
@@ -609,7 +609,7 @@
    — defects[].mapped_to 指向存在的叶子模块/功能点
 ```
 
-**适用范围**：全部 `story/{项目}/dependencies.json` + 对应项目的断言/用例文件。
+**适用范围**：全部 `story/{项目}/dependencies.json` + 对应项目的测试点/用例文件。
 
 **与哲学15（声明范围=强制执行范围）的关系**：dependencies 契约声明了五围栏/访问方法/引用闭环，机器校验（verify-contracts.py 第 8 项）+ 本步骤共同构成强制执行路径。
 

@@ -1,8 +1,30 @@
 {
-  "version": "2026-12-16-v5",
+  "version": "2026-12-16-v6",
   "usage_hint": "先读此文件，按需读具体规范，禁止全量读取",
   "conflict_resolution": "规范冲突时，更具体的规范优先：项目特有规范 > 技术栈规范 > 通用规范",
   "changelog": [
+    {
+      "version": "2026-12-16-v6",
+      "date": "2026-12-16",
+      "summary": "术语统一（机制模糊修复）：BL/CL/design 三层的「断言」（理解输入源后产出的测试梳理内容，语义 A）全部改为「测试点」，消除与 TC 执行层「断言规则/断言类型」（语义 B）的一词两义。范围：①机器契约 contracts.json + verify-contracts.py（assert_seq→testpoint_seq、[assert-→[testpoint-、header_assertions→header_testpoints、assert_tc_closure→testpoint_tc_closure；assertion_types 保留）；②assertions.md→test-points.md（可测试断言规范→测试点规范）；③practices/capability/audit 全量按语义 A/B 逐处替换（断言 ID 规范→测试点 ID 规范、上下游断言→上下游测试点、代码独立断言→代码独立测试点、断言-用例闭环→测试点-用例闭环；断言规则/断言类型/断言校准/断言语义/DB 断言/资源相关断言/UI·Console·API·样式断言/断言漂移(TC) 保留）；④story BL/CL/DL 全量迁移（[assert-→[testpoint-、assert_seq→testpoint_seq、文件头「断言：N 条」→「测试点：N 条」），TC 文件「→ 断言：{类型}」保留。",
+      "changed_files": [
+        "contracts.json",
+        "tools/verify-contracts.py",
+        "tech-stacks/functional/assertions.md（→ test-points.md）",
+        "tech-stacks/functional/story-formats.md",
+        "tech-stacks/functional/cases.md",
+        "tech-stacks/functional/execution.md",
+        "common/handbook.md",
+        "common/handbook-audit.md",
+        "schemas/story-index.schema.md",
+        "qalore:capability/*（qa-understand+4适配器/qa-functional-test/qa-execution/qa-case-review/qa-report/qa-audit）",
+        "qalore:SKILL.md",
+        "qalore:practices-bootstrap.md",
+        "audit:dependency-map.md + issue-taxonomy.md",
+        "story:{模块名}/*（BL/CL/DL + index.json，含拆分映射与测试执行约定）"
+      ]
+    },
+
     {
       "version": "2026-12-16-v5",
       "date": "2026-12-16",
@@ -1213,22 +1235,22 @@
       "story_formats": {
         "file": "tech-stacks/functional/story-formats.md",
         "when_to_load": "读取或写入 story 业务逻辑/代码逻辑/测试用例文件时，获取文件格式规范",
-        "summary": "story 文件格式：置信度标注、断言 ID 规范（同一 ID 跨文件 = 同一场景不同视角）、BL/CL/TC/changelog/评审记录/交接块格式"
+        "summary": "story 文件格式：置信度标注、测试点 ID 规范（同一 ID 跨文件 = 同一场景不同视角）、BL/CL/TC/changelog/评审记录/交接块格式"
       },
-      "assertions": {
-        "file": "tech-stacks/functional/assertions.md",
-        "when_to_load": "理解需求或代码时（qa-understand），获取可测试断言格式和质量规范",
-        "summary": "可测试断言格式：基础格式、维度标签、粒度规范（一个断言 = 一个需求模型节点）"
+      "test_points": {
+        "file": "tech-stacks/functional/test-points.md",
+        "when_to_load": "理解需求或代码时（qa-understand），获取可测试测试点格式和质量规范",
+        "summary": "可测试测试点格式：基础格式、维度标签、粒度规范（一个测试点 = 一个需求模型节点）"
       },
       "cases": {
         "file": "tech-stacks/functional/cases.md",
         "when_to_load": "设计或评审测试用例时（qa-functional-test、qa-case-review），获取用例格式、优先级、覆盖规则、版本标记、质量标准",
-        "summary": "用例规范：用例格式、功能点路径、优先级、测试维度、命名规则、**覆盖拓扑（断言→用例沿变量维度拓扑展开，禁止 1:1 转译）**、质量底线、TC 语言、TC 覆盖验证、断言规则"
+        "summary": "用例规范：用例格式、功能点路径、优先级、测试维度、命名规则、**覆盖拓扑（测试点→用例沿变量维度拓扑展开，禁止 1:1 转译）**、质量底线、TC 语言、TC 覆盖验证、测试点规则"
       },
       "changelog": {
         "file": "tech-stacks/functional/changelog.md",
         "when_to_load": "写入任何变更记录时（qa-understand 写业务/代码逻辑 changelog；qa-functional-test 写用例 changelog），获取 changelog 格式",
-        "summary": "changelog 写入格式：断言/用例 changelog 的头部插入、变更类型（3.1/3.2/3.3）标注"
+        "summary": "changelog 写入格式：测试点/用例 changelog 的头部插入、变更类型（3.1/3.2/3.3）标注"
       },
       "output": {
         "file": "tech-stacks/functional/output.md",
@@ -1237,8 +1259,8 @@
       },
       "execution": {
         "file": "tech-stacks/functional/execution.md",
-        "when_to_load": "执行测试用例时（qa-execution），获取断言类型定义和执行规则",
-        "summary": "用例执行规范：28 种断言类型权威定义（含 10 个视觉样式断言）、执行规则、断言校准与验证模式、MCP 工具约定"
+        "when_to_load": "执行测试用例时（qa-execution），获取测试点类型定义和执行规则",
+        "summary": "用例执行规范：28 种测试点类型权威定义（含 10 个视觉样式测试点）、执行规则、测试点校准与验证模式、MCP 工具约定"
       },
       "automation": {
         "file": "tech-stacks/functional/automation.md",

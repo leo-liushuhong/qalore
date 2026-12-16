@@ -10,7 +10,7 @@ qalore 依赖的外部工具（MCP / CLI / Python 包）统一在此登记，机
 
 | 要素 | 说明 |
 |------|------|
-| `serves` | 该工具服务哪些断言/能力（ui/console/api/style/design/db） |
+| `serves` | 该工具服务哪些测试点/能力（ui/console/api/style/design/db） |
 | `type` | 工具类型（mcp / cli / python 包） |
 | `probe` | **可机器执行的探测方式**（必填，缺 probe = 契约不完整） |
 | `min_version` | 最低版本（无约束为 null） |

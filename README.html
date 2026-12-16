@@ -189,7 +189,7 @@
   <div class="wrap">
     <div class="kicker">03 · Capability 1</div>
     <h2>测试意图理解与提炼 <code style="font-size:16px">qa-understand</code></h2>
-    <p class="sub">把任意信息源——需求文档、代码、数据库 schema、设计稿——转化为可测试的断言。这是整个链路的地基：断言错了，后面全错。</p>
+    <p class="sub">把任意信息源——需求文档、代码、数据库 schema、设计稿——转化为可测试的测试点。这是整个链路的地基：测试点错了，后面全错。</p>
 
     <div class="cap">
       <div class="cap-head">
@@ -205,7 +205,7 @@
           </div>
           <div class="card">
             <h4>证据驱动</h4>
-            <p>每条论断必须有来源。任何「我认为是这样的」都是待验证假设，不是断言。</p>
+            <p>每条论断必须有来源。任何「我认为是这样的」都是待验证假设，不是测试点。</p>
           </div>
           <div class="card">
             <h4>模型驱动</h4>
@@ -233,7 +233,7 @@
           <tr><td><code>design</code> 设计</td><td>Figma 设计稿</td><td>业务逻辑.md</td><td>组件级</td></tr>
         </table>
         <div class="callout" style="margin-top:16px">
-          <strong>测试左移的两期模式：</strong>同一个技术适配器覆盖两个成熟度阶段——<strong>设计思路期</strong>（技术评审时，只有接口/DB 设计思路，产出契约级断言）→ <strong>实际产物期</strong>（有 git 代码 / DB schema 后，下钻到字段级实现断言）。测试在代码写出之前就开始。
+          <strong>测试左移的两期模式：</strong>同一个技术适配器覆盖两个成熟度阶段——<strong>设计思路期</strong>（技术评审时，只有接口/DB 设计思路，产出契约级测试点）→ <strong>实际产物期</strong>（有 git 代码 / DB schema 后，下钻到字段级实现测试点）。测试在代码写出之前就开始。
         </div>
       </div>
     </div>
@@ -245,7 +245,7 @@
         <div class="cd">文本 + 代码 + 设计的任意组合，逐源标注，冲突显式化。</div>
       </div>
       <div class="cap-body">
-        <p style="color:var(--muted);font-size:14px;margin-bottom:14px">每条断言带置信度标注，供下游用例设计和执行分流使用：</p>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:14px">每条测试点带置信度标注，供下游用例设计和执行分流使用：</p>
         <div class="stamp">
           <span class="pill"><code>✓</code> 已确认</span>
           <span class="pill"><code>✓部分代码确认</code></span>
@@ -268,23 +268,23 @@
   <div class="wrap">
     <div class="kicker">04 · Capability 2</div>
     <h2>功能测试用例设计 <code style="font-size:16px">qa-functional-test</code></h2>
-    <p class="sub">以断言集合为输入，设计覆盖正向/边界/异常/上下游的用例，并产出可执行的测试产物。</p>
+    <p class="sub">以测试点集合为输入，设计覆盖正向/边界/异常/上下游的用例，并产出可执行的测试产物。</p>
 
     <div class="cap">
       <div class="cap-head">
         <div class="cn">COVERAGE TOPOLOGY</div>
-        <h3>覆盖拓扑：断言是节点，用例是展开</h3>
-        <div class="cd">禁止把断言 1:1 转译为用例。</div>
+        <h3>覆盖拓扑：测试点是节点，用例是展开</h3>
+        <div class="cd">禁止把测试点 1:1 转译为用例。</div>
       </div>
       <div class="cap-body">
-        <p style="color:var(--muted);font-size:14px;margin-bottom:14px">每条断言先识别其变量维度，再沿维度拓扑展开：</p>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:14px">每条测试点先识别其变量维度，再沿维度拓扑展开：</p>
         <div class="grid c3">
           <div class="card"><h4>六个变量维度</h4><p>主体 / 客体 / 动作 / 约束 / 通道 / 场景</p></div>
           <div class="card"><h4>四个测试维度</h4><p>正向 / 边界 / 异常 / 上下游</p></div>
           <div class="card"><h4>双通道入口</h4><p>前端 UI + 后端 API 直调，缺一不可</p></div>
         </div>
         <div class="callout">
-          <strong>用户影响优先：</strong>设计前先问一句——「如果这个模块今天在生产中出问题，用户最先感受到什么损失？」以答案定义 2-3 个优先场景，为它们设计多角度用例；高风险的 <code>⚠️</code> 和 <code>待代码确认</code> 断言额外追加高优先级用例。
+          <strong>用户影响优先：</strong>设计前先问一句——「如果这个模块今天在生产中出问题，用户最先感受到什么损失？」以答案定义 2-3 个优先场景，为它们设计多角度用例；高风险的 <code>⚠️</code> 和 <code>待代码确认</code> 测试点额外追加高优先级用例。
         </div>
       </div>
     </div>
@@ -315,11 +315,11 @@
       <div class="cap-body">
         <table>
           <tr><th>验证</th><th>检查内容</th></tr>
-          <tr><td>1. 计数</td><td>tc_count / pending_count / assert_seq 与 index.json 一致</td></tr>
-          <tr><td>2. 覆盖</td><td>功能点第一级覆盖 + 「断言 × 变量组合」第二级覆盖</td></tr>
+          <tr><td>1. 计数</td><td>tc_count / pending_count / testpoint_seq 与 index.json 一致</td></tr>
+          <tr><td>2. 覆盖</td><td>功能点第一级覆盖 + 「测试点 × 变量组合」第二级覆盖</td></tr>
           <tr><td>3. 格式</td><td>每条 TC 含全部 7 个必填字段，ID 无重复、无跳号</td></tr>
           <tr><td>4. 语言</td><td>禁止工程语言（API 调用 / 组件名 / CSS 类名 / 内部变量）泄漏进用户视角用例</td></tr>
-          <tr><td>5. 断言覆盖</td><td>每条 <code>→ 预期</code> 至少对应一个 <code>→ 断言</code>，类型合法</td></tr>
+          <tr><td>5. 测试点覆盖</td><td>每条 <code>→ 预期</code> 至少对应一个 <code>→ 断言</code>，类型合法</td></tr>
         </table>
       </div>
     </div>
@@ -342,12 +342,12 @@
       <div class="card">
         <div class="tag green">覆盖层</div>
         <h4>该测的都测了吗</h4>
-        <p>每个功能点是否覆盖正向/边界/异常/上下游四维度？每条断言是否有对应用例？「断言 × 变量组合」是否展开？双通道是否覆盖？</p>
+        <p>每个功能点是否覆盖正向/边界/异常/上下游四维度？每条测试点是否有对应用例？「测试点 × 变量组合」是否展开？双通道是否覆盖？</p>
       </div>
       <div class="card">
         <div class="tag warm">归因层</div>
         <h4>根源在哪一层</h4>
-        <p>用例写法问题 → 设计层缺陷；断言没被设计进来 → 理解层遗漏。定位根因，而不是停在表象。</p>
+        <p>用例写法问题 → 设计层缺陷；测试点没被设计进来 → 理解层遗漏。定位根因，而不是停在表象。</p>
       </div>
     </div>
 
@@ -362,7 +362,7 @@
   <div class="wrap">
     <div class="kicker">06 · Capability 4</div>
     <h2>自动化测试执行 <code style="font-size:16px">qa-execution</code></h2>
-    <p class="sub">读取用例里的断言规则，通过 Playwright 在真实浏览器里逐条执行，产出执行报告。断言是「可执行的规格」，不是给人读的文字。</p>
+    <p class="sub">读取用例里的断言规则，通过 Playwright 在真实浏览器里逐条执行，产出执行报告。测试点是「可执行的规格」，不是给人读的文字。</p>
 
     <div class="cap">
       <div class="cap-head">
@@ -386,7 +386,7 @@
       <div class="card">
         <div class="tag blue">双模式分流</div>
         <h4>验证模式 vs 校准模式</h4>
-        <p>高置信度断言走<strong>验证模式</strong>（正常 pass/fail）；低置信度断言（<code>待代码确认</code>/<code>⚠️</code>）走<strong>校准模式</strong>——首次执行不判 FAIL，产出「校准差异报告」，按「推理失真 / 实现漂移 / 文档不完整」三分类归因。避免把「断言本身没写准」误判成「代码有 bug」。</p>
+        <p>高置信度测试点走<strong>验证模式</strong>（正常 pass/fail）；低置信度测试点（<code>待代码确认</code>/<code>⚠️</code>）走<strong>校准模式</strong>——首次执行不判 FAIL，产出「校准差异报告」，按「推理失真 / 实现漂移 / 文档不完整」三分类归因。避免把「测试点本身没写准」误判成「代码有 bug」。</p>
       </div>
       <div class="card">
         <div class="tag warm">无人值守</div>
@@ -396,7 +396,7 @@
     </div>
 
     <div class="callout">
-      <strong>待回写项：</strong>执行不只是跑用例，还持续发现「断言与实测不符」「端点漂移」等问题，写入【待回写项】清单——作为后续回写 story 的可追踪来源。执行本身也在反向修正知识库。
+      <strong>待回写项：</strong>执行不只是跑用例，还持续发现「测试点与实测不符」「端点漂移」等问题，写入【待回写项】清单——作为后续回写 story 的可追踪来源。执行本身也在反向修正知识库。
     </div>
   </div>
 </section>
@@ -412,7 +412,7 @@
       <div class="card">
         <div class="tag green">机器校验 · 21 项契约</div>
         <h4>能判定的不靠 AI 自觉</h4>
-        <p>assert_seq 数据 / 断言类型数据 / assert_seq 副本语义 / 断言类型计数副本 / 计数字段 / ID 规则 / 版本一致性 / 依赖登记（prod 排除·秘密脱敏·写 mock 确认）/ 外部工具 / @档位合法性 / 依赖图对齐。脚本一跑，漂移立即暴露。</p>
+        <p>testpoint_seq 数据 / 断言类型数据 / testpoint_seq 副本语义 / 断言类型计数副本 / 计数字段 / ID 规则 / 版本一致性 / 依赖登记（prod 排除·秘密脱敏·写 mock 确认）/ 外部工具 / @档位合法性 / 依赖图对齐。脚本一跑，漂移立即暴露。</p>
       </div>
       <div class="card">
         <div class="tag blue">语义审计 · 19 步流水线</div>
@@ -438,12 +438,12 @@
       <div class="card">
         <div class="tag blue">Practices · 三层规则</div>
         <h4>规范像代码一样版本化</h4>
-        <p><strong>common</strong>（什么是好的产物）· <strong>tech-stacks</strong>（断言/用例/执行的格式与规则）· <strong>schemas</strong>（结构的权威定义）。每次变更带 <code>YYYY-MM-DD-v{n}</code> 版本号 + changelog，能力声明 <code>practices_min_version</code> 做版本兼容检查——<strong>规范漂移会被机器发现，而不是靠记忆。</strong></p>
+        <p><strong>common</strong>（什么是好的产物）· <strong>tech-stacks</strong>（测试点/用例/执行的格式与规则）· <strong>schemas</strong>（结构的权威定义）。每次变更带 <code>YYYY-MM-DD-v{n}</code> 版本号 + changelog，能力声明 <code>practices_min_version</code> 做版本兼容检查——<strong>规范漂移会被机器发现，而不是靠记忆。</strong></p>
       </div>
       <div class="card">
         <div class="tag warm">Story · 知识三元组</div>
         <h4>每个模块三份文件</h4>
-        <p><strong>业务逻辑</strong>（需求说什么）· <strong>代码逻辑</strong>（代码实际做什么）· <strong>测试用例</strong>（如何验证）。断言级关联（assert_seq 全局序号）、跨模块上下游标签、跨会话持久化、断点可恢复。外加 changelog、评审记录、执行报告——知识持续累积，不因换模型而丢失。</p>
+        <p><strong>业务逻辑</strong>（需求说什么）· <strong>代码逻辑</strong>（代码实际做什么）· <strong>测试用例</strong>（如何验证）。测试点级关联（testpoint_seq 全局序号）、跨模块上下游标签、跨会话持久化、断点可恢复。外加 changelog、评审记录、执行报告——知识持续累积，不因换模型而丢失。</p>
       </div>
     </div>
 
@@ -458,7 +458,7 @@
   <div class="wrap">
     <div class="kicker">09 · Double Helix</div>
     <h2>双螺旋：业务链 × 方法链，审计自迭代</h2>
-    <p class="sub">qalore 不是单向流水线，而是两条知识链相互缠绕、通过「断言」配对、通过「审计」自迭代的闭环。</p>
+    <p class="sub">qalore 不是单向流水线，而是两条知识链相互缠绕、通过「测试点」配对、通过「审计」自迭代的闭环。</p>
 
     <div class="grid c2">
       <div class="card">
@@ -474,7 +474,7 @@
     </div>
 
     <div class="axiom" style="margin-top:22px">
-      碱基配对：<span class="hl">BL 断言 → TC 断言 → 执行断言</span>（三层一一映射，可追溯）
+      碱基配对：<span class="hl">BL 测试点 → TC 测试点 → 执行测试点</span>（三层一一映射，可追溯）
     </div>
 
     <div class="flow" style="margin-top:22px">
@@ -500,7 +500,7 @@
       </div>
       <div class="card">
         <h4>约束驱动，而非角色驱动</h4>
-        <p>「你是测试工程师」是模糊的角色扮演；「每条断言至少对应一条用例、每条用例有可观察预期、所有异常路径有覆盖」是可逐条验证的约束。qalore 把后者做成了机器可校验的规范——这是它区别于所有「提示词测试助手」的根本。</p>
+        <p>「你是测试工程师」是模糊的角色扮演；「每条测试点至少对应一条用例、每条用例有可观察预期、所有异常路径有覆盖」是可逐条验证的约束。qalore 把后者做成了机器可校验的规范——这是它区别于所有「提示词测试助手」的根本。</p>
       </div>
     </div>
     <div class="axiom" style="margin-top:24px">

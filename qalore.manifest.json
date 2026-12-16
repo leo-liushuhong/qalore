@@ -3,9 +3,9 @@
   "name": "qalore",
   "description": "全栈测试工程师网关：让 AI 的测试能力可沉淀、可校验、可迁移。本清单是 qalore 分发的机器可读声明，供自举安装（qalore-bootstrap.md）与 qa-bootstrap capability 读取。",
   "version_lock": {
-    "skill": "2026-12-16-v5",
-    "practices": "2026-12-16-v5",
-    "audit_alignment": "2026-12-16-v5"
+    "skill": "2026-12-16-v6",
+    "practices": "2026-12-16-v6",
+    "audit_alignment": "2026-12-16-v6"
   },
   "components": {
     "skill": "qalore/",
