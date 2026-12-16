@@ -345,6 +345,8 @@ def check_dependencies(story, contracts):
                 if cref and (not cref.startswith("secret:") or cref.strip() == "secret:"):
                     problems.append(f"[dependencies] {rel}: 账号 '{acc.get('label', '?')}' credential_ref 格式非法（须 secret:{{项目}}/{{账号名}}）：{cref[:20]}")
         # 秘密脱敏：键名含 password/token/secret/credential/passwd 且值为明文 → 泄漏
+        # 扩展：值模式匹配——自由文本字段（note 等）中的「密码/口令 + 明文」也告警
+        _pwd_value_re = re.compile(r'(密码|口令|password|passwd)\s*[:：=]?\s*[0-9A-Za-z]{4,}')
         def scan_secrets(obj, path=""):
             if isinstance(obj, dict):
                 for k, v in obj.items():
@@ -354,9 +356,14 @@ def check_dependencies(story, contracts):
                     scan_secrets(v, f"{path}[{i}]")
             elif isinstance(obj, str):
                 key = path.split(".")[-1].split("[")[0].lower()
+                # 排除过期时间字段（expires/expiry 是时间戳/日期，非秘密；避免 token_expires_at 等被误报为明文秘密）
+                if "expires" in key or "expiry" in key:
+                    return
                 if any(s in key for s in ("password", "token", "secret", "credential", "passwd")):
                     if obj and not obj.startswith("secret:") and "{{" not in obj:
                         problems.append(f"[dependencies] {rel}: {path} 疑似明文秘密：{obj[:20]}...")
+                if _pwd_value_re.search(obj):
+                    problems.append(f"[dependencies] {rel}: {path} 自由文本疑似明文密码：{obj[:60]}")
         scan_secrets(d)
         # 写 mock 确认标记（权限左移：未确认的写 mock 非法）
         for wm in d.get("write_mocks", []):
@@ -600,7 +607,7 @@ def check_reverse_schema(story):
     KNOWN_TOP = {
         "environments", "inputs", "unverifiable", "write_mocks",
         "pending_impl", "out_of_scope", "data_fixtures", "defects",
-        "defects_scope_created_after"
+        "defects_scope_created_after", "note"
     }
     total = 0
     for df in glob.glob(os.path.join(story, "**", "dependencies.json"), recursive=True):
@@ -705,9 +712,61 @@ def check_dependency_map_completeness(practices):
     return total, problems
 
 
+def check_enterprise_markers(practices, contracts):
+    """第 20 项：企业级内容未误入公共级（脱敏）。
+
+    判据：practices 下企业目录（index.json kind=enterprise）的目录名不得出现在公共级文件
+    （排除企业目录 + practices/index.json 自身，后者 changelog 是历史数据豁免）。
+    """
+    problems = []
+    enterprise_dirs = set()
+    for d in os.listdir(practices):
+        p = os.path.join(practices, d)
+        if os.path.isdir(p):
+            idx = os.path.join(p, "index.json")
+            if os.path.exists(idx):
+                try:
+                    with open(idx, encoding="utf-8") as f:
+                        j = json.load(f)
+                    if j.get("kind") == "enterprise":
+                        enterprise_dirs.add(d)
+                except Exception:
+                    pass
+    if not enterprise_dirs:
+        return 0, problems
+    for root, dirs, files in os.walk(practices):
+        dirs[:] = [d for d in dirs if d not in enterprise_dirs]
+        for f in files:
+            if not (f.endswith(".md") or f.endswith(".json")):
+                continue
+            if f == "index.json" and os.path.abspath(root) == os.path.abspath(practices):
+                continue
+            fp = os.path.join(root, f)
+            try:
+                with open(fp, encoding="utf-8") as fh:
+                    content = fh.read()
+            except Exception:
+                continue
+            for ent in enterprise_dirs:
+                if ent in content:
+                    problems.append(f"[enterprise] 公共级文件含企业名「{ent}」：{fp}")
+    return len(enterprise_dirs), problems
+
+
 def check_module_granularity(story):
-    """模块粒度阈值（审计方案10，提示非阻断）：assert_seq>150 / tc_count>100 / 空壳模块。"""
+    """模块粒度阈值（第 21 项）：assert_seq/tc_count>400 强提示「须拆分」、>200 强提示、空壳模块强提示。拆分是结构变更须用户确认，verify 仅提示不阻断。语义见 contracts.json#module_granularity / module_integrity。"""
     warns = []
+    # 空壳 + pending_impl/out_of_scope 登记 = 合法（全局读取所有 dependencies.json 的登记模块集合）
+    registered = set()
+    for depf in glob.glob(os.path.join(story, "**", "dependencies.json"), recursive=True):
+        try:
+            with open(depf, encoding="utf-8") as f:
+                dd = json.load(f)
+            for item in dd.get("pending_impl", []) + dd.get("out_of_scope", []):
+                if isinstance(item, dict) and item.get("module"):
+                    registered.add(item["module"])
+        except Exception:
+            pass
     for jf in glob.glob(os.path.join(story, "**", "index.json"), recursive=True):
         with open(jf, encoding="utf-8") as f:
             d = json.load(f)
@@ -720,12 +779,13 @@ def check_module_granularity(story):
             tcc = st.get("tc_count", 0)
             bl = st.get("business_logic", False)
             name = "/".join(chain)
-            if aseq > 150:
-                warns.append(f"[粒度] {rel}/{name}: assert_seq={aseq} 疑似粒度过粗（建议拆分）")
-            if tcc > 100:
-                warns.append(f"[粒度] {rel}/{name}: tc_count={tcc} 疑似粒度过粗（建议拆分）")
-            if tcc == 0 and bl:
-                warns.append(f"[粒度] {rel}/{name}: tc_count=0 且 business_logic=true（空壳模块）")
+            leaf = chain[-1] if chain else name
+            if aseq > 400 or tcc > 400:
+                warns.append(f"[粒度] {rel}/{name}: assert_seq={aseq}/tc_count={tcc} 超过阈值 400（须拆分，结构变更待用户确认）")
+            elif aseq > 200 or tcc > 200:
+                warns.append(f"[粒度] {rel}/{name}: assert_seq={aseq}/tc_count={tcc} 疑似粒度过粗（建议拆分）")
+            if tcc == 0 and bl and leaf not in registered:
+                warns.append(f"[粒度] {rel}/{name}: tc_count=0 且 business_logic=true（空壳模块，BL 无 TC 覆盖）")
     return len(warns), warns
 
 
@@ -754,10 +814,10 @@ def check_tc_quality(story):
             s = ln.strip()
             m = re.match(r"^测试维度：(.+)$", s)
             if m and m.group(1) not in valid_dims:
-                warns.append(f"[TC质量] {rel}: 测试维度非标准（「{m.group(1)}」不在标准 6 种内，供人工复核）")
+                problems.append(f"[TC质量] {rel}: 测试维度非标准（「{m.group(1)}」不在标准 6 种封闭集内，须归一为单值）")
             mm = re.search(r'message-contains\("([^"]+)"\)', s)
             if mm and any(pt in mm.group(1) for pt in persistent_texts):
-                warns.append(f"[TC质量] {rel}: message-contains 疑似误用（持久文本「{mm.group(1)}」应用 element-text）")
+                problems.append(f"[TC质量] {rel}: message-contains 误用（持久文本「{mm.group(1)}」应用 element-text）")
             if "→ 预期：" in s:
                 j = i + 1
                 while j < len(lines) and not lines[j].strip():
@@ -880,9 +940,14 @@ def main():
     all_problems.extend(tc_probs)
     sem_warns.extend(tc_warns)
 
-    # 模块粒度阈值（提示，非阻断）
+    # 20. 企业级内容脱敏（enterprise 目录名不得出现在公共级文件）
+    ecount, e_probs = check_enterprise_markers(practices, contracts)
+    print(f"[20] 企业级脱敏（{ecount} 个企业目录）: {'✅' if not e_probs else '❌ 阻断 ' + str(len(e_probs)) + ' 处'}")
+    all_problems.extend(e_probs)
+
+    # 21. 模块粒度阈值（强提示：>400 须拆分 / >200 建议拆分 / 空壳；拆分是结构变更须用户确认，不阻断）
     gtotal, g_warns = check_module_granularity(story)
-    print(f"[粒度] 模块粒度（{gtotal} 处提示）: {'无提示' if not g_warns else '发现提示（非阻断，供人工复核）'}")
+    print(f"[21] 模块粒度（{gtotal} 处强提示）: {'无提示' if not g_warns else '发现 ' + str(len(g_warns)) + ' 处（拆分须用户确认，不阻断）'}")
 
     print("\n" + "=" * 60)
     if sem_warns or g_warns:

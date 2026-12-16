@@ -36,8 +36,9 @@ practices_min_version: "2026-11-19-v2"
 3. manifest 版本 > 本地版本 → 升级：
    a. 重新挂载 skill（复制 qalore/ 到 skill_dir）
    b. 同步 practices + audit
-   c. 运行 verify-contracts.py 校验（第 7 项 index 版本一致 + 第 11 项 audit 对齐）
-   d. 补齐缺失工具（见下方「补装工具」）
+   c. 同步分发物文件（story-template/ + qalore-bootstrap.md + qalore.manifest.json + agents.json + README.md + README.html）—— 保证自举安装入口、分发清单、agent 适配器、使用说明与 skill/practices 同版本，不滞后
+   d. 运行 verify-contracts.py 校验（第 7 项 index 版本一致 + 第 11 项 audit 对齐）
+   e. 补齐缺失工具（见下方「补装工具」）
 4. manifest 版本 == 本地版本 → 报告「已是最新」，不动作
 ```
 

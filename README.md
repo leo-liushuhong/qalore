@@ -54,10 +54,11 @@ qalore/
 │   ├── common/                    # 通用规范（handbook 主规范、审计流水线、依赖登记、写入协议…）
 │   ├── tech-stacks/functional/    # 技术栈规范（断言、用例、执行、输出、自动化…）
 │   ├── schemas/                   # schema 权威定义（story/index.json 结构）
-│   ├── contracts.json             # 机器契约（外部工具、自动化不变式、依赖登记）
+│   ├── contracts.json             # 机器契约（外部工具、自动化不变式、依赖登记、企业级分层）
 │   ├── index.json                 # 版本 + changelog（增量读取入口）
-│   └── tools/                     # verify-contracts.py（19 项）+ scan-dependency-map.py + gen-mcp-config.py
-└── story/                         # 业务知识库（场景 A 用 story-template，场景 B 用独立私有仓库）
+│   ├── {企业}/                    # 企业级 practices（登录态生命周期、缺陷通道；企业内部，不 git）
+│   └── tools/                     # verify-contracts.py（21 项）+ scan-dependency-map.py + gen-mcp-config.py
+└── story/                         # 业务知识库（完整内容版内置；场景 A 用 story-template，场景 B 用独立私有仓库）
 ```
 
 ---
@@ -117,7 +118,7 @@ qalore/
 
 ## 机器校验（verify-contracts.py）
 
-`tools/verify-contracts.py` 提供 19 项契约校验，机器能判定的不靠 AI 直觉：
+`tools/verify-contracts.py` 提供 21 项契约校验，机器能判定的不靠 AI 直觉：
 
 1. assert_seq 数据
 2. 断言类型数据
@@ -138,6 +139,8 @@ qalore/
 17. 能力验证状态（data_fixtures 实例数 / code_logic 模块数，报告非阻断）
 18. 依赖图完整性（声明 practices_min_version 的 capability 必须在依赖图有记录）
 19. 用例质量（测试维度合法值 / message-contains 误用 / 预期后紧跟断言 / 优先级合法值）
+20. 企业级脱敏（enterprise 目录名不得出现在公共级文件）
+21. 模块粒度（tc_count/assert_seq 超阈值强提示，空壳模块闭环）
 
 ---
 
@@ -156,7 +159,7 @@ qalore 整体遵循「双螺旋自迭代」模型，并配套一个独立的审�
 
 | 审计 | 归属 | 职责 |
 |------|------|------|
-| **qa-audit** | qalore 内建能力 | 全量审计：19 步流水线 + verify-contracts.py 19 项机器校验，覆盖机器可判定契约与 story 数据一致性 |
+| **qa-audit** | qalore 内建能力 | 全量审计：19 步流水线 + verify-contracts.py 21 项机器校验，覆盖机器可判定契约与 story 数据一致性 |
 | **qalore-audit** | 独立 skill（已注册 DSH） | 变更驱动定点审查：沿依赖图只查受影响下游（七类问题闭合集），不全量重读 |
 
 两者共享版本锚点（机器强制对齐，见 verify 第 11 项），不重复审计同一维度：qalore 每次变更后同步 audit 的依赖图，audit 审查 qalore 后回馈更新 qalore。
@@ -195,7 +198,7 @@ qalore 支持把完整测试能力移植到任意 agent / 模型：
 
 **分发物**：`qalore.manifest.json`（版本三元组 + story_source + plugins + 待填凭证）、`agents.json`（agent 适配器）、`story-template/`（空骨架）、`tools/gen-mcp-config.py`（MCP 配置生成）。
 
-**story 分发**：框架仓库公开（不含业务）；完整业务 story 走独立私有仓库（`manifest.story_source`）。
+**story 分发**：测试模型仓库公开（不含业务，practices 已脱敏、企业级 practices 不 git）；完整业务 story 可内置（完整内容版）或走独立私有仓库（`manifest.story_source`）。
 
 **维护**：挂载后由 `qa-bootstrap` capability 负责升级（幂等重跑）、补装工具、凭证引导。
 

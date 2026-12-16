@@ -171,12 +171,19 @@ playwright_mcp_available = {true/false}   ← 依赖体检：Playwright MCP 是�
 
 多个 capability 同时触发时，各自读取 SKILL.md，共享同一套注入变量。
 
+**围栏注入（触发用例设计/缺陷验收前必执行）：**
+- 触发 `qa-functional-test` 前：Read `{practices_path}/tech-stacks/functional/cases.md` 的「围栏清单」章节，把 7 条围栏作为 context 显式注入（AI 必须遵守，不得由用户复述）。
+- 触发 `qa-execution` 缺陷验收前：注入 `{practices_path}/tech-stacks/functional/execution.md` 的「验收真实性铁律 + 三条验收围栏 + 新实测判据」。
+- 未注入围栏即开始用例设计/缺陷验收 = 偏离 practices。
+
 **依赖登记预检（项目识别后、执行前）：**
 - `{story_path}/{确认项目名}/dependencies.json` 存在 → 三查（违反 → 停止并提示修复）：
   1. prod 排除：`environments` 无 `executable=true` 的 `prod` 环境（见 `contracts.json#dependencies.invariants.prod_exclusion`）
   2. 秘密脱敏：密码/token 无明文（见 `contracts.json#dependencies.invariants.secret_masking`）
   3. 可执行环境：存在 `executable=true` 且 `web_url` 非空的环境；无 → 标注「测试资源待补全」（见 `contracts.json#dependencies.invariants.executable_env`）
 - 不存在 → 不阻断（首次接入项目时可后补），记录「依赖登记缺失」+ 标注「待初始化」
+
+**资源自动装载（依赖登记通过后）：** qa-execution/qa-functional-test 必须直接从 `dependencies.json` 自动装载账号/环境/租户/DB 数据，不得向用户索要已登记的资源；仅当该资源在登记中缺失时才向用户确认一次。
 
 ---
 

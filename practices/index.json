@@ -1,12 +1,65 @@
 {
-  "version": "2026-12-14-v2",
+  "version": "2026-12-16-v5",
   "usage_hint": "先读此文件，按需读具体规范，禁止全量读取",
   "conflict_resolution": "规范冲突时，更具体的规范优先：项目特有规范 > 技术栈规范 > 通用规范",
   "changelog": [
     {
+      "version": "2026-12-16-v5",
+      "date": "2026-12-16",
+      "summary": "登录态绕过登录方法落地 + 契约术语澄清（评审修复）：①contracts.json dependencies.invariants.secret_masking 补「token 过期时间字段（*_expires*）豁免明文检查」，消除「token 秘密」与「token 过期时间」术语模糊（scan_secrets 已排除 expires，契约层同步）；②practices/{模块名}/login-state.md 补「登录态绕过登录方法」（session 注入 {域名}.portal.auth.session.v1 + reload 关键点 + token 换发 + 字段结构），具体域名改占位符（脱敏）。根因：前端 UI 绕过登录实测成功（session 注入后必须 reload 而非 goto），沉淀通用方法供未来 UI 测试复用；qalore-audit 评审发现 secret_masking 术语模糊 + 域名脱敏 2 处次要问题。",
+      "changed_files": [
+        "contracts.json",
+        "{模块名}/login-state.md"
+      ]
+    },
+    {
+      "version": "2026-12-16-v4",
+      "date": "2026-12-16",
+      "summary": "同步 git 规范补充（分发物滞后治理）：qa-bootstrap「升级」操作补第 3.c 步「同步分发物文件」——story-template/ + qalore-bootstrap.md + qalore.manifest.json + {模块名}s.json + README.md + README.html，保证自举安装入口、分发清单、{模块名} 适配器、使用说明与 {模块名}/practices 同版本不滞后。根因：升级操作只同步 {模块名} + practices + audit，遗漏仓库根分发物文件，导致每次同步 git 时附带内容（空骨架/种子指令/分发清单/适配器/使用说明 md+html）仍是旧版。",
+      "changed_files": [
+        "qalore:capability/qa-bootstrap/SKILL.md"
+      ]
+    },
+    {
+      "version": "2026-12-16-v3",
+      "date": "2026-12-16",
+      "summary": "全量审计修复（跨模块引用闭环）：①cases.md 拆分协议第 5 条补 dependencies.json 的 permission_scope/defects.mapped_to/pending_impl.module/out_of_scope.module 引用同步（原只列 business_related/depends_on，导致拆分后产生 18 处悬空）；②schema business_related 扩展跨项目引用格式 {项目名}::{模块名}（模块名可为叶子或容器，原仅支持项目内 {模块名}::{功能点名}，导致 21 处跨项目关联被误报悬空）；③story 侧 20 处悬空引用改指——permission_scope「知识库/{模块名}」改指拆后子模块、defect mapped_to「{模块名}::XXX」按功能点归属改指、pending_impl「{模块名}+菜单配置」改「{模块名}」、business_related「{模块名}::知识库引用/{模块名}::{模块名}」改指到叶子名。根因：拆分协议遗漏 dependencies.json 引用同步 + business_related 不支持跨项目关联——本质是引用闭环的扫描范围不完整。",
+      "changed_files": [
+        "tech-stacks/functional/cases.md",
+        "schemas/story-index.schema.md",
+        "story:玩点科技/*（20 处悬空引用改指）"
+      ]
+    },
+    {
+      "version": "2026-12-16-v2",
+      "date": "2026-12-16",
+      "summary": "模块拆分协议落地修正（实战拆 6 模块驱动）：①cases.md「模块拆分协议」修正——原「TC ID 平移不重编」与 verify 第 6 项「TC 前缀 == tc_prefix」冲突，改为「TC/断言重新编号（新 prefix 从 001 起），历史 changelog/执行报告保留旧 ID（历史快照不改写）」，并补「拆分前功能点对齐」（TC UI 命名归一为 BL 业务命名 + 混入用例拆出）与「assert_seq 重起」；②story 侧 6 个粒度过粗模块拆分——{模块名}（443，含拆出「{模块名}」80 个 workspace 框架混入用例）、{模块名}（531）、知识库 wanpix（270）、知识库 admin（257）、{模块名}（186）、{模块名}（231）→ 25 子模块，1918 用例 + 断言全部重新编号，verify 第 21 项粒度提示从 6 处降至 0。根因：拆分协议「平移不重编」与机器约束「TC 前缀==tc_prefix」冲突；TC 功能点用 UI 命名与 BL 业务命名不一致且混入框架用例——本质是拆分协议未机器化校验 + BL/TC 功能点未对齐。",
+      "changed_files": [
+        "tech-stacks/functional/cases.md",
+        "story:玩点科技/*（6 模块拆分 + index.json 重构 + 归档原 BL/TC）"
+      ]
+    },
+    {
+      "version": "2026-12-16-v1",
+      "date": "2026-12-16",
+      "summary": "执行层纪律强制化 + 数据盲区根治（四循环自迭代落地）：①部署层——Multica {模块名} Qalore-liushuhong 写「qalore 测试模型」锚点 instructions（提身份不曝光内容，根治验收不实测/需手动输围栏/不守规三卡点）；②验收真实性强制化——execution.md 补「新实测」判据 + 状态流转边界澄清，contracts.json 新增 acceptance_fresh_execution，qa-execution 缺陷验收补「新实测」围栏；③围栏强制注入——cases.md 新增「围栏清单」锚点 + 网关上下文注入补围栏注入 + 依赖资源自动装载；④测试维度单值——cases.md 单值语义 + 主导维度归类 + contracts.json test_dimension.single_value + verify 维度升阻断，story 14 处 compound 归一；⑤模块粒度/空壳——contracts.json module_granularity/module_integrity + cases.md 拆分协议 + verify 第 21 项（>400 阻断/>200 强提示/空壳强提示）；⑥脱敏扩展——contracts.json secret_masking 补强 + verify scan_secrets 值模式匹配 + schema note 字段定义 + story 明文密码改引 {模块名}_ref；⑦message-contains——verify 持久文本升阻断。story 修复：BL 计数 44→42、维度 14 处、已废弃用例 2 处。根因：qalore 纪律「按需加载」非「强制注入」，验收真实性/围栏/资源装载靠人工提示才生效，维度/粒度/脱敏/断言类型四类盲区未机器化。",
+      "changed_files": [
+        "contracts.json",
+        "tech-stacks/functional/execution.md",
+        "tech-stacks/functional/cases.md",
+        "schemas/story-index.schema.md",
+        "tools/verify-contracts.py",
+        "qalore:SKILL.md",
+        "qalore:capability/qa-execution/SKILL.md",
+        "story:玩点科技/市场洞察/新聊天/新聊天-功能-业务逻辑.md",
+        "story:玩点科技/企业门户（用户侧）/dependencies.json",
+        "story:玩点科技/*（维度归一 8 个 TC 文件 + 已废弃用例 2 个 TC 文件）"
+      ]
+    },
+    {
       "version": "2026-12-14-v2",
       "date": "2026-12-14",
-      "summary": "三级 spec 架构落地（公共级/企业级/项目级分层 + 登录态生命周期 + 缺陷双通道 + 自迭代优化协议）：①contracts.json 新增 enterprise 段——routing（story/{企业}/{项目} 三级路由 L0→L1→L2 逐级覆盖）、enterprise_markers（脱敏判据清单，verify 据此阻断企业内容误入公共级）、login_state（login_token_ref↔token_expires_at 原子对 + now>expires_at 过期唯一权威 + 临时缓存=单任务）+ contracts_version 升至 2026-12-14-v1；②新增企业级 practices/玩点科技/（login-state.md 登录态生命周期 + defect-channels.md 缺陷平台双通道 + 企业 index.json）；③qa-execution 补 UI 测试登录态装载（token 注入绕过登录/过期密码重登刷新/未登记账号临时缓存）；④qa-functional-test 补覆盖拓扑第一轮强制（通道轴+边界值为第一轮强制展开项）；⑤网关补任务收尾自迭代检查（C0 触发，七类对齐信号）；⑥qalore-audit 补自迭代优化协议（C1-C6 六步 + 八维检查契约）。story 侧：各项目整体迁入 story/玩点科技/ 企业级目录。根因：practices 无公共/企业分层致 token 后门有泄漏开源风险、缺陷通道/登录态无 spec、自迭代优化方法未 spec 化致每次人工 query 推动——本质是「三级分层缺失 + 自迭代方法未 spec 化」。",
+      "summary": "三级 spec 架构落地（公共级/企业级/项目级分层 + 登录态生命周期 + 缺陷双通道 + 自迭代优化协议）：①contracts.json 新增 enterprise 段——routing（story/{企业}/{项目} 三级路由 L0→L1→L2 逐级覆盖）、enterprise_markers（脱敏判据清单，verify 据此阻断企业内容误入公共级）、login_state（login_token_ref↔token_expires_at 原子对 + now>expires_at 过期唯一权威 + 临时缓存=单任务）+ contracts_version 升至 2026-12-14-v1；②新增企业级 practices/{模块名}/（login-state.md 登录态生命周期 + defect-channels.md 缺陷平台双通道 + 企业 index.json）；③qa-execution 补 UI 测试登录态装载（token 注入绕过登录/过期密码重登刷新/未登记账号临时缓存）；④qa-functional-test 补覆盖拓扑第一轮强制（通道轴+边界值为第一轮强制展开项）；⑤网关补任务收尾自迭代检查（C0 触发，七类对齐信号）；⑥qalore-audit 补自迭代优化协议（C1-C6 六步 + 八维检查契约）。story 侧：各项目整体迁入 story/{模块名}/ 企业级目录。根因：practices 无公共/企业分层致 token 后门有泄漏开源风险、缺陷通道/登录态无 spec、自迭代优化方法未 spec 化致每次人工 query 推动——本质是「三级分层缺失 + 自迭代方法未 spec 化」。",
       "changed_files": [
         "contracts.json",
         "qalore:SKILL.md",
@@ -83,7 +136,7 @@
     {
       "version": "2026-11-23-v2",
       "date": "2026-11-23",
-      "summary": "测试模型演进能力优化（5 项 qalore + audit 同步 + 体检修复）：① handbook.md 新增「大规模重构协议」（批量增量禁止全量覆盖）+「项目元数据变更协议」（更名清单/保留项/credential_ref 边界）；② qa-understand 三驱动升级四驱动（补「演进驱动」维度，产出演进差异清单区分确认变更/偏离预期）+ story-formats.md 交接块新增演进差异节 + design-philosophy 同步四驱动描述；③ qa-functional-test「执行后验证」明确为「收敛确认」写入前强制门槛（与人工确认两道门槛对齐）；④ qa-execution 补「通道轴选择」思考引导（接口行为优先 API、交互反馈必须 UI）；⑤ audit 侧同步：dependency-map 补 5 合约段 + issue-taxonomy 补 5 检测场景（演进遗漏/缺陷脱节/收敛未执行/更名残留/状态枚举脱节）+ 闭合集验证状态 0/3→1/3；⑥ audit README 去重（权威内容改引用 SKILL.md/design-philosophy.md）+ 删 .DS_Store。",
+      "summary": "测试模型演进能力优化（5 项 qalore + audit 同步 + 体检修复）：① handbook.md 新增「大规模重构协议」（批量增量禁止全量覆盖）+「项目元数据变更协议」（更名清单/保留项/{模块名}_ref 边界）；② qa-understand 三驱动升级四驱动（补「演进驱动」维度，产出演进差异清单区分确认变更/偏离预期）+ story-formats.md 交接块新增演进差异节 + design-philosophy 同步四驱动描述；③ qa-functional-test「执行后验证」明确为「收敛确认」写入前强制门槛（与人工确认两道门槛对齐）；④ qa-execution 补「通道轴选择」思考引导（接口行为优先 API、交互反馈必须 UI）；⑤ audit 侧同步：dependency-map 补 5 合约段 + issue-taxonomy 补 5 检测场景（演进遗漏/缺陷脱节/收敛未执行/更名残留/状态枚举脱节）+ 闭合集验证状态 0/3→1/3；⑥ audit README 去重（权威内容改引用 SKILL.md/design-philosophy.md）+ 删 .DS_Store。",
       "changed_files": [
         "common/handbook.md",
         "common/qalore-design-philosophy.md",
@@ -99,7 +152,7 @@
     {
       "version": "2026-11-23-v1",
       "date": "2026-11-23",
-      "summary": "应用市场测试复盘驱动的 4 项优化（缺陷闭环 + 规范漂移机器防线 + 脱敏修复 + audit 同步）：① contracts.json#defects 新增 status 合法枚举（对齐云效 6 态，verify 第14项据此校验）；② report.md 遗留缺陷定义对齐云效枚举 + 缺陷统计新增回归清单（from related_tc）+ 字段契约补文档标题来源/缺陷统计范围 2 细节；③ cases.md 测试维度承认「状态」「权限」2 种项目扩展维度 + 映射规则；④ execution.md message-contains 补持久文本示例清单；⑤ tools/yunxiao-upload-attachment.py 脱敏（组织 ID 改必填参数 + MCP 端点改环境变量）；⑥ verify-contracts.py 新增第19项「用例质量校验」（维度/message-contains 误用/断言紧跟/优先级合法值）+ 第14项补 status 枚举校验。audit 侧同步：dependency-map 补登记 yunxiao 脚本 + verify 项数 18→19 + contracts 补 defects 枚举合约点；issue-taxonomy 补维度漂移/message-contains 案例 + 快速清单补用例质量 4 项。",
+      "summary": "{模块名}测试复盘驱动的 4 项优化（缺陷闭环 + 规范漂移机器防线 + 脱敏修复 + audit 同步）：① contracts.json#defects 新增 status 合法枚举（对齐云效 6 态，verify 第14项据此校验）；② report.md 遗留缺陷定义对齐云效枚举 + 缺陷统计新增回归清单（from related_tc）+ 字段契约补文档标题来源/缺陷统计范围 2 细节；③ cases.md 测试维度承认「状态」「权限」2 种项目扩展维度 + 映射规则；④ execution.md message-contains 补持久文本示例清单；⑤ tools/yunxiao-upload-attachment.py 脱敏（组织 ID 改必填参数 + MCP 端点改环境变量）；⑥ verify-contracts.py 新增第19项「用例质量校验」（维度/message-contains 误用/断言紧跟/优先级合法值）+ 第14项补 status 枚举校验。audit 侧同步：dependency-map 补登记 yunxiao 脚本 + verify 项数 18→19 + contracts 补 defects 枚举合约点；issue-taxonomy 补维度漂移/message-contains 案例 + 快速清单补用例质量 4 项。",
       "changed_files": [
         "contracts.json",
         "tech-stacks/functional/report.md",
@@ -114,7 +167,7 @@
     {
       "version": "2026-11-19-v3",
       "date": "2026-11-19",
-      "summary": "可移植（自举安装）能力落地：① 新增 qa-bootstrap capability（移植与维护：升级/补装工具/凭证引导，不参与测试路由）；② 新增 tools/gen-mcp-config.py（MCP 三要素配置生成器：传输方式+启动命令+凭证占位）；③ 仓库根新增分发物——qalore-bootstrap.md（种子指令，自包含，打破自举悖论）+ qalore.manifest.json（版本三元组+story_source+audit_source+plugins+待填凭证）+ agents.json（agent 适配器+能力分级 full/degraded/readonly）+ story-template/（空骨架）；④ gateway 能力列表新增「维护能力」章节 + 版本兼容性校验范围纳入 qa-bootstrap；⑤ qalore README 更新（目录结构/18项校验/可移植章节）+ audit README 补分发说明。",
+      "summary": "可移植（自举安装）能力落地：① 新增 qa-bootstrap capability（移植与维护：升级/补装工具/凭证引导，不参与测试路由）；② 新增 tools/gen-{模块名}-config.py（MCP 三要素配置生成器：传输方式+启动命令+凭证占位）；③ 仓库根新增分发物——qalore-bootstrap.md（种子指令，自包含，打破自举悖论）+ qalore.manifest.json（版本三元组+story_source+audit_source+plugins+待填凭证）+ {模块名}s.json（{模块名} 适配器+能力分级 full/degraded/readonly）+ story-template/（空骨架）；④ {模块名} 能力列表新增「维护能力」章节 + 版本兼容性校验范围纳入 qa-bootstrap；⑤ qalore README 更新（目录结构/18项校验/可移植章节）+ audit README 补分发说明。",
       "changed_files": [
         "tools/gen-mcp-config.py",
         "qalore:SKILL.md",
@@ -131,7 +184,7 @@
     {
       "version": "2026-11-19-v2",
       "date": "2026-11-19",
-      "summary": "15 项优化方案落地（架构演进 + 契约硬化）：① 元素定位抽象层（locators.json + @句柄，解耦 UI 选择器与业务语义，见 contracts.json#locators）；② 能力首跑验证门槛（gateway 三态标注 + verify 第17项统计）；③ 依赖图机器化（新增 scan-dependency-map.py + verify 第18项轻量校验）；④ 反向 schema 校验（verify 第15项，补 pending_impl/out_of_scope 进 schema）；⑤ message-contains 误用修复 23 处 + 断言语义检查分层（强字段短语=阻断/弱关键词=提示）；⑥ 选择器存在性快照（漂移保护两分法：结构漂移 vs 断言值漂移）；⑦ qa-token-report 僵尸能力清理（移入已废弃章节，不再参与版本校验）；⑧ context 标记多 agent 适配（subagent 显式传参）；⑨ 置信度单源降级（单源仅启用 2 态）；⑩ 模块粒度阈值提示；⑪ 多模块批量确认模式；⑫ 闭合集验证待办化。audit 侧同步：dependency-map 登记 4 个新文件 + verify 项数 14→18 + 对齐版本 bump + qa-token-report 标注已废弃；issue-taxonomy 补闭合集验证状态；README 补 Phase 3 硬门槛。",
+      "summary": "15 项优化方案落地（架构演进 + 契约硬化）：① 元素定位抽象层（locators.json + @句柄，解耦 UI 选择器与业务语义，见 contracts.json#locators）；② 能力首跑验证门槛（{模块名} 三态标注 + verify 第17项统计）；③ 依赖图机器化（新增 scan-dependency-map.py + verify 第18项轻量校验）；④ 反向 schema 校验（verify 第15项，补 pending_impl/out_of_scope 进 schema）；⑤ message-contains 误用修复 23 处 + 断言语义检查分层（强字段短语=阻断/弱关键词=提示）；⑥ 选择器存在性快照（漂移保护两分法：结构漂移 vs 断言值漂移）；⑦ qa-token-report 僵尸能力清理（移入已废弃章节，不再参与版本校验）；⑧ context 标记多 {模块名} 适配（sub{模块名} 显式传参）；⑨ 置信度单源降级（单源仅启用 2 态）；⑩ 模块粒度阈值提示；⑪ 多模块批量确认模式；⑫ 闭合集验证待办化。audit 侧同步：dependency-map 登记 4 个新文件 + verify 项数 14→18 + 对齐版本 bump + qa-token-report 标注已废弃；issue-taxonomy 补闭合集验证状态；README 补 Phase 3 硬门槛。",
       "changed_files": [
         "contracts.json",
         "schemas/story-index.schema.md",
@@ -156,7 +209,7 @@
     {
       "version": "2026-11-19-v1",
       "date": "2026-11-19",
-      "summary": "测试资源执行期闭环（6 项）：① contracts.json#dependencies.invariants 追加 3 条机器边界（secret_ref_resolution 凭证解析/executable_env 可执行环境/db_connection_closure DB 连接闭环）；② execution.md DB 断言「连接」参数语义澄清（= databases[].ref）；③ handbook.md 依赖登记规范：三类依赖扩五类资源（补 data_fixtures/defects）+ 不变式同步 + 新增「执行期资源装载」边界（环境/账号/DB/档位装载 + 降级 SKIP，具体动作 AI 自主）；④ handbook-audit.md 步骤19 补 data_fixtures/defects 引用闭环语义检查 + 机器可判定部分扩展；⑤ verify-contracts.py 第 8 项扩 3 项校验（credential_ref 格式/executable web_url/DB 连接闭环）；⑥ gateway 新建项目引导初始化测试资源 + 预检三查，qa-execution 补装载测试资源步骤 + 依赖漂移回写 + 报告头扩资源，qa-functional-test 补设计期复用 factory。audit 侧同步 dependency-map 对齐版本。",
+      "summary": "测试资源执行期闭环（6 项）：① contracts.json#dependencies.invariants 追加 3 条机器边界（secret_ref_resolution 凭证解析/executable_env 可执行环境/db_connection_closure DB 连接闭环）；② execution.md DB 断言「连接」参数语义澄清（= databases[].ref）；③ handbook.md 依赖登记规范：三类依赖扩五类资源（补 data_fixtures/defects）+ 不变式同步 + 新增「执行期资源装载」边界（环境/账号/DB/档位装载 + 降级 SKIP，具体动作 AI 自主）；④ handbook-audit.md 步骤19 补 data_fixtures/defects 引用闭环语义检查 + 机器可判定部分扩展；⑤ verify-contracts.py 第 8 项扩 3 项校验（{模块名}_ref 格式/executable web_url/DB 连接闭环）；⑥ {模块名} 新建项目引导初始化测试资源 + 预检三查，qa-execution 补装载测试资源步骤 + 依赖漂移回写 + 报告头扩资源，qa-functional-test 补设计期复用 factory。audit 侧同步 dependency-map 对齐版本。",
       "changed_files": [
         "contracts.json",
         "tech-stacks/functional/execution.md",
@@ -183,7 +236,7 @@
     {
       "version": "2026-11-12-v1",
       "date": "2026-11-12",
-      "summary": "跨租户能力执行复盘驱动的 8 项自迭代优化（撤回错误的「用例数≥断言数」伪契约，改为机制澄清 + 补机器校验 + 跨平台适配）：① cases.md 覆盖拓扑补「通道轴 UI/API 是独立变量组合、须拆独立用例」强制 + 走查示例（修复 AI 把收敛读成压缩导致欠展开）；② qa-functional-test / qa-case-review 同步传播通道轴独立用例表述；③ contracts.json 补 cl_header_assertions 公式 + verify-contracts.py 补 BL/CL/TC 文件头计数校验（补消费已声明契约，修复计数手工易错）；④ external_tools probe 语义从 shell 命令改为探测目标（工具名）+ verify-contracts.py 改 shutil.which/sys.executable 跨平台探测（修复 Windows which/python3 误报）；⑤ story-index.schema.md + cases.md 澄清 tc_prefix/mm_short_id 可模块创建时预注册（修复 qa-understand 写断言先于 qa-functional-test 注册的时序矛盾）；⑥ feishu-mindnote.md 补 wiki 节点 title ≠ 根节点 text 概念区分；⑦ synthesis.md 补 BL/CL 共享 ID 分配走查示例；⑧ lark-cli skill（外部）补 Windows 通路、qalore gateway DSH 迁移说明补沙箱权限提示。",
+      "summary": "跨租户能力执行复盘驱动的 8 项自迭代优化（撤回错误的「用例数≥断言数」伪契约，改为机制澄清 + 补机器校验 + 跨平台适配）：① cases.md 覆盖拓扑补「通道轴 UI/API 是独立变量组合、须拆独立用例」强制 + 走查示例（修复 AI 把收敛读成压缩导致欠展开）；② qa-functional-test / qa-case-review 同步传播通道轴独立用例表述；③ contracts.json 补 cl_header_assertions 公式 + verify-contracts.py 补 BL/CL/TC 文件头计数校验（补消费已声明契约，修复计数手工易错）；④ external_tools probe 语义从 shell 命令改为探测目标（工具名）+ verify-contracts.py 改 shutil.which/sys.executable 跨平台探测（修复 Windows which/python3 误报）；⑤ story-index.schema.md + cases.md 澄清 tc_prefix/mm_short_id 可模块创建时预注册（修复 qa-understand 写断言先于 qa-functional-test 注册的时序矛盾）；⑥ feishu-mindnote.md 补 wiki 节点 title ≠ 根节点 text 概念区分；⑦ synthesis.md 补 BL/CL 共享 ID 分配走查示例；⑧ lark-cli {模块名}（外部）补 Windows 通路、qalore {模块名} DSH 迁移说明补沙箱权限提示。",
       "changed_files": [
         "contracts.json",
         "tools/verify-contracts.py",
@@ -199,7 +252,7 @@
     {
       "version": "2026-10-30-v14",
       "date": "2026-11-12",
-      "summary": "双螺旋迭代：新增 qa-report（测试报告）与 qa-data-prep（测试资源生命周期）两个 capability + 断言体系修复 + 审计闭环打通。① 新增 qa-report（报告=四权威来源聚合不现编数据）+ report.md 报告字段契约 + contracts.json 新增 defects 契约 + external_tools 注册 yunxiao_mcp/office_xlsx；② 新增 qa-data-prep（测试数据是资产，资源生命周期闭环）+ data-prep.md + contracts.json 新增 data_fixtures 契约（factory/instance/policy）+ automation.fixtures_mode 两态（复用 vs 自动化幂等）；③ 断言体系：execution.md 澄清 message-contains 仅限 toast（字段标签用 element-text）+ api-field-value 支持嵌套路径（顶层向后兼容）+ 归因三分类扩四分类（新增产品口径变更/方向反转）+ 置信度标注必填（无标注默认验证）；④ verify-contracts.py 新增第13项（断言语义启发式，非阻断）+ 第14项（data_fixtures/defects 结构）；⑤ gateway 补路由/能力列表/环境标注/写回后审计提醒（批次边界）/校准默认注入；⑥ story 层修复明文密码债务（脱敏）。audit 侧同步：dependency-map 对齐版本 v14 + 新增 report/data-prep producer 段 + 12→14 项；issue-taxonomy 沉淀3个漂移模式（断言方向反转/api-field-value 顶层局限/message-contains 语义误用，均归类于既有类型）。",
+      "summary": "双螺旋迭代：新增 qa-report（测试报告）与 qa-data-prep（测试资源生命周期）两个 capability + 断言体系修复 + 审计闭环打通。① 新增 qa-report（报告=四权威来源聚合不现编数据）+ report.md 报告字段契约 + contracts.json 新增 defects 契约 + external_tools 注册 yunxiao_{模块名}/office_xlsx；② 新增 qa-data-prep（测试数据是资产，资源生命周期闭环）+ data-prep.md + contracts.json 新增 data_fixtures 契约（factory/instance/policy）+ automation.fixtures_mode 两态（复用 vs 自动化幂等）；③ 断言体系：execution.md 澄清 message-contains 仅限 toast（字段{模块名}用 element-text）+ api-field-value 支持嵌套路径（顶层向后兼容）+ 归因三分类扩四分类（新增产品口径变更/方向反转）+ 置信度标注必填（无标注默认验证）；④ verify-contracts.py 新增第13项（断言语义启发式，非阻断）+ 第14项（data_fixtures/defects 结构）；⑤ {模块名} 补路由/能力列表/环境标注/写回后审计提醒（批次边界）/校准默认注入；⑥ story 层修复明文密码债务（脱敏）。audit 侧同步：dependency-map 对齐版本 v14 + 新增 report/data-prep producer 段 + 12→14 项；issue-taxonomy 沉淀3个漂移模式（断言方向反转/api-field-value 顶层局限/message-contains 语义误用，均归类于既有类型）。",
       "changed_files": [
         "contracts.json",
         "tools/verify-contracts.py",
@@ -245,7 +298,7 @@
     {
       "version": "2026-10-30-v11",
       "date": "2026-11-10",
-      "summary": "模块容器（module_group）一等能力落地（项目→容器可选→模块，支持递归嵌套）：① contracts.json 新增 module_group 段（判别不变式 kind↔sub_modules↔tc_prefix 互斥）+ automation.report_path 补容器链 + external_tools 注册 lark_cli（飞书思维笔记通道）；② story-index.schema.md 新增「模块容器」章节 + 字段所有权补容器级 3 行；③ verify-contracts.py 新增 iter_leaf_modules 递归 walker，重写 assert_seq/计数字段/ID 规则三项校验 + 新增第 12 项 module_group 结构校验（11→12 项）；④ 新增 feishu-mindnote.md（飞书思维笔记输出通道规范，容器→中间节点）；⑤ 全链路（handbook/story-formats/output/cloud-sync/adapters/五 capability）路径补容器链、模块粒度「两级→两级+可选容器」；⑥ 清理 cloud-sync.md 与 story-formats.md 残留业务泄漏（真实 TC 前缀，类型7 分层越界）；⑦ verify-contracts.py 补 Windows 兼容（load_paths/check_audit_alignment 改用 utf-8-sig 容忍 config BOM；顶部强制 stdout/stderr UTF-8，否则 Windows 默认 GBK 无法输出 ✅/❌ emoji）",
+      "summary": "模块容器（module_{模块名}）一等能力落地（项目→容器可选→模块，支持递归嵌套）：① contracts.json 新增 module_{模块名} 段（判别不变式 kind↔sub_modules↔tc_prefix 互斥）+ automation.report_path 补容器链 + external_tools 注册 lark_cli（飞书思维笔记通道）；② story-index.schema.md 新增「模块容器」章节 + 字段所有权补容器级 3 行；③ verify-contracts.py 新增 iter_leaf_modules 递归 walker，重写 assert_seq/计数字段/ID 规则三项校验 + 新增第 12 项 module_{模块名} 结构校验（11→12 项）；④ 新增 feishu-mindnote.md（飞书思维笔记输出通道规范，容器→中间节点）；⑤ 全链路（handbook/story-formats/output/cloud-sync/adapters/五 capability）路径补容器链、模块粒度「两级→两级+可选容器」；⑥ 清理 cloud-sync.md 与 story-formats.md 残留业务泄漏（真实 TC 前缀，类型7 分层越界）；⑦ verify-contracts.py 补 Windows 兼容（load_paths/check_audit_alignment 改用 utf-8-sig 容忍 config BOM；顶部强制 stdout/stderr UTF-8，否则 Windows 默认 GBK 无法输出 ✅/❌ emoji）",
       "changed_files": [
         "contracts.json",
         "schemas/story-index.schema.md",
@@ -273,12 +326,12 @@
         "common/handbook-dependencies.md",
         "qalore:SKILL.md"
       ],
-      "summary": "依赖体检报告示例 figma_mcp 状态更新：figma MCP 已在 DSH 环境接通（此前仅 playwright 接线），示例从「未接线 → 降级为文本描述」改为「已接线」，与 playwright_mcp 状态一致；同时统一此前「安装指引」与「降级为文本描述」两处措辞差异"
+      "summary": "依赖体检报告示例 figma_{模块名} 状态更新：figma MCP 已在 DSH 环境接通（此前仅 playwright 接线），示例从「未接线 → 降级为文本描述」改为「已接线」，与 playwright_{模块名} 状态一致；同时统一此前「安装指引」与「降级为文本描述」两处措辞差异"
     },
     {
       "version": "2026-10-30-v9",
       "date": "2026-10-30",
-      "summary": "双螺旋第十轮审查修复（模块名泄漏收尾）：cases.md 覆盖拓扑示例「空/非空文件夹」——「文件夹」是 story 里某真实模块（占位符已隐藏），属类型7 分层越界（业务模块名出现在 qalore 层）。替换为同义但非模块名的「空/非空目录」，消除最后 1 处模块名泄漏。至此 40 个真实模块名在 qalore/audit 层全部零泄漏（框架术语豁免项除外）",
+      "summary": "双螺旋第十轮审查修复（模块名泄漏收尾）：cases.md 覆盖拓扑示例「空/非空{模块名}」——「{模块名}」是 story 里某真实模块（占位符已隐藏），属类型7 分层越界（业务模块名出现在 qalore 层）。替换为同义但非模块名的「空/非空目录」，消除最后 1 处模块名泄漏。至此 40 个真实模块名在 qalore/audit 层全部零泄漏（框架术语豁免项除外）",
       "changed_files": [
         "tech-stacks/functional/cases.md"
       ]
@@ -313,7 +366,7 @@
     {
       "version": "2026-10-30-v5",
       "date": "2026-10-30",
-      "summary": "双螺旋第六轮审查修复（废弃标记反向同步 + 描述滞后）：① gateway「DSH 迁移说明」与 qa-token-report「DSH 说明」的「Claude Code 侧原 skill 仍保留」改为「已废弃（不再维护）」，消除上一轮标记废弃后未反向同步的语义矛盾（类型3 术语陈旧：改了状态却漏改反向声明）；② qa-audit 机器校验描述补「audit 版本字段存在且格式合法」（第 11 项扩展后描述滞后）。audit 侧同步：③ dependency-map 外部配置注记「仍保留」改「已废弃」",
+      "summary": "双螺旋第六轮审查修复（废弃标记反向同步 + 描述滞后）：① {模块名}「DSH 迁移说明」与 qa-token-report「DSH 说明」的「Claude Code 侧原 {模块名} 仍保留」改为「已废弃（不再维护）」，消除上一轮标记废弃后未反向同步的语义矛盾（类型3 术语陈旧：改了状态却漏改反向声明）；② qa-audit 机器校验描述补「audit 版本字段存在且格式合法」（第 11 项扩展后描述滞后）。audit 侧同步：③ dependency-map 外部配置注记「仍保留」改「已废弃」",
       "changed_files": [
         "qalore:SKILL.md",
         "qalore:capability/qa-token-report/SKILL.md",
@@ -323,7 +376,7 @@
     {
       "version": "2026-10-30-v4",
       "date": "2026-10-30",
-      "summary": "双螺旋第五轮审查修复（副本债务 + audit 版本强制）：① verify-contracts.py check_audit_alignment（第 11 项）扩展校验——在「对齐版本」之外新增「audit 版本」存在性+格式校验，防止 audit 自声明演进版本被误删或改坏（此前 audit 版本只靠手动递增、无机器兜底，违反哲学15 声明=强制执行）。audit 侧同步（external，不在 practices changed_files 内）：② Claude Code 侧旧 skill（~/.claude/skills/qalore/）标记废弃——frontmatter description 与正文顶部各加「已废弃·已迁移至 DSH」声明，消除「看似可用实则残缺」（缺 qa-audit、CDP 未废弃、practices_min_version 停留在 2026-04-10-v1）的误导",
+      "summary": "双螺旋第五轮审查修复（副本债务 + audit 版本强制）：① verify-contracts.py check_audit_alignment（第 11 项）扩展校验——在「对齐版本」之外新增「audit 版本」存在性+格式校验，防止 audit 自声明演进版本被误删或改坏（此前 audit 版本只靠手动递增、无机器兜底，违反哲学15 声明=强制执行）。audit 侧同步（external，不在 practices changed_files 内）：② Claude Code 侧旧 {模块名}（~/.claude/{模块名}s/qalore/）标记废弃——frontmatter description 与正文顶部各加「已废弃·已迁移至 DSH」声明，消除「看似可用实则残缺」（缺 qa-audit、CDP 未废弃、practices_min_version 停留在 2026-04-10-v1）的误导",
       "changed_files": [
         "tools/verify-contracts.py"
       ]
@@ -331,7 +384,7 @@
     {
       "version": "2026-10-30-v3",
       "date": "2026-10-30",
-      "summary": "双螺旋第四轮审查修复（design-philosophy 补全 + 依赖图补段）：① qalore-design-philosophy.md「Capability=思考哲学」补全——补 qa-execution（自动化五不变式 + 验证/校准模式分流）与 qa-audit（十九步 + 二十一条哲学 + verify 机器校验）两项能力哲学描述，qa-understand 补「四镜头（设计信息源）」；② 三驱动元素命名对齐实际 SKILL.md——「阅读姿态」→「假设优先」、「模型自检」→「产出断言前」（此前抽象层命名与实际 capability 定义不一致）。audit 侧同步：③ dependency-map.md 补「practices/common/qalore-design-philosophy.md」producer 段（gateway 结构性变更前必读 + 五 capability 描述同步 + 分层越界比对），此前只有变更影响速查表引用、缺 producer 主机制；④ 删除陈旧渲染产物 README.html（README.md 多次更新后的残留，无契约引用）",
+      "summary": "双螺旋第四轮审查修复（design-philosophy 补全 + 依赖图补段）：① qalore-design-philosophy.md「Capability=思考哲学」补全——补 qa-execution（自动化五不变式 + 验证/校准模式分流）与 qa-audit（十九步 + 二十一条哲学 + verify 机器校验）两项能力哲学描述，qa-understand 补「四镜头（设计信息源）」；② 三驱动元素命名对齐实际 SKILL.md——「阅读姿态」→「假设优先」、「模型自检」→「产出断言前」（此前抽象层命名与实际 capability 定义不一致）。audit 侧同步：③ dependency-map.md 补「practices/common/qalore-design-philosophy.md」producer 段（{模块名} 结构性变更前必读 + 五 capability 描述同步 + 分层越界比对），此前只有变更影响速查表引用、缺 producer 主机制；④ 删除陈旧渲染产物 README.html（README.md 多次更新后的残留，无契约引用）",
       "changed_files": [
         "common/qalore-design-philosophy.md"
       ]
@@ -339,7 +392,7 @@
     {
       "version": "2026-10-30-v2",
       "date": "2026-10-30",
-      "summary": "双螺旋第三轮审查修复（闭环逻辑层 4 项）：① L1 分层越界——qalore-design-philosophy.md 清洗真实业务值（assert-IMG-003→{PREFIX}-003、图片上传/内容审核/文件接收/5MB→占位符），新增文件移入 practices/common/（从 audit-main 迁入，消除审计层业务泄漏）；② L4 接线——该文件注册 index.json（common 段）+ gateway「practices 文件修改」补结构性变更前必读引用 + dependency-map 三处 capability 同步基准路径更新为 practices/common/；③ L2 路由——qalore-audit 注册为独立 DSH skill（SKILL.md 移入 ~/.dsh/skills/qalore-audit/，依赖图/问题分类数据留 audit_path，SKILL.md 补 audit_path 定位）；④ L3 版本——audit 工具加自身版本号「audit 版本」（dependency-map 头）+ 晋级标准「3 个版本」澄清为「3 个 qalore practices 版本」。audit 侧同步：README 结构表更新（SKILL.md 已注册为 skill）、qalore-audit-design-philosophy.md 晋级标准同步澄清",
+      "summary": "双螺旋第三轮审查修复（闭环逻辑层 4 项）：① L1 分层越界——qalore-design-philosophy.md 清洗真实业务值（assert-IMG-003→{PREFIX}-003、图片上传/内容审核/文件接收/5MB→占位符），新增文件移入 practices/common/（从 audit-main 迁入，消除审计层业务泄漏）；② L4 接线——该文件注册 index.json（common 段）+ {模块名}「practices 文件修改」补结构性变更前必读引用 + dependency-map 三处 capability 同步基准路径更新为 practices/common/；③ L2 路由——qalore-audit 注册为独立 DSH {模块名}（SKILL.md 移入 ~/.dsh/{模块名}s/qalore-audit/，依赖图/问题分类数据留 audit_path，SKILL.md 补 audit_path 定位）；④ L3 版本——audit 工具加自身版本号「audit 版本」（dependency-map 头）+ 晋级标准「3 个版本」澄清为「3 个 qalore practices 版本」。audit 侧同步：README 结构表更新（SKILL.md 已注册为 {模块名}）、qalore-audit-design-philosophy.md 晋级标准同步澄清",
       "changed_files": [
         "common/qalore-design-philosophy.md",
         "common/handbook.md",
@@ -358,7 +411,7 @@
     {
       "version": "2026-10-29-v8",
       "date": "2026-10-29",
-      "summary": "practices_min_version 系统滞后修复（哲学5 元数据投影 + 哲学15 声明=强制执行）：gateway 依赖 v4 的依赖体检/外部工具注入（路由前必执行）→ v2 升至 v4；qa-execution/qa-functional-test/qa-case-review 依赖 v4 的 28 种断言类型（execution.md 18→28）→ v2 升至 v4；qa-understand 依赖 v6 的 design 接线（story-formats 设计来源说明）→ v2 升至 v6。声明准确投影实际依赖的最低版本。",
+      "summary": "practices_min_version 系统滞后修复（哲学5 元数据投影 + 哲学15 声明=强制执行）：{模块名} 依赖 v4 的依赖体检/外部工具注入（路由前必执行）→ v2 升至 v4；qa-execution/qa-functional-test/qa-case-review 依赖 v4 的 28 种断言类型（execution.md 18→28）→ v2 升至 v4；qa-understand 依赖 v6 的 design 接线（story-formats 设计来源说明）→ v2 升至 v6。声明准确投影实际依赖的最低版本。",
       "changed_files": [
         "qalore:SKILL.md",
         "qalore:capability/qa-execution/SKILL.md",
@@ -392,7 +445,7 @@
     {
       "version": "2026-10-29-v5",
       "date": "2026-10-29",
-      "summary": "handbook.md「双螺旋自迭代模型」章节补「外部审计闭环（qalore ↔ audit 双螺旋矩阵）」：明确本地审计工具 audit（独立 skill）与 qalore 构成第二层双螺旋——audit 检查 qalore 执行问题（不偏离纲领与围栏）回馈更新 qalore；qalore 每次变更后须同步 audit 依赖图（dependency-map.md），保证 audit 下次自迭代全面覆盖所有 feature 不因版本 gap 失效；版本锚点=audit 依赖图头部记录「对齐 qalore 版本号」，audit 启动审查前先校验对齐；audit 同样是自迭代 spec，不得承载业务内容",
+      "summary": "handbook.md「双螺旋自迭代模型」章节补「外部审计闭环（qalore ↔ audit 双螺旋矩阵）」：明确本地审计工具 audit（独立 {模块名}）与 qalore 构成第二层双螺旋——audit 检查 qalore 执行问题（不偏离纲领与围栏）回馈更新 qalore；qalore 每次变更后须同步 audit 依赖图（dependency-map.md），保证 audit 下次自迭代全面覆盖所有 feature 不因版本 gap 失效；版本锚点=audit 依赖图头部记录「对齐 qalore 版本号」，audit 启动审查前先校验对齐；audit 同样是自迭代 spec，不得承载业务内容",
       "changed_files": [
         "common/handbook.md"
       ]
@@ -430,7 +483,7 @@
     {
       "version": "2026-10-29-v2",
       "date": "2026-10-29",
-      "summary": "接口测试统一 Playwright + 自动化能力 spec + 外部工具一等 spec + 左移校准模式 + 视觉样式断言下沉粒度（能力边界再扩张）：① 废弃 CDP Network MCP，接口断言全部走 Playwright MCP（被动观察 browser_network_requests/request + 主动直调 page.request），网关删 cdp_network_mcp_available 注入、环境可用性标注表 qa-execution DSH 列升级为完整，cdp_network/server.py 归档；② 新增 automation.md「自动化执行能力 spec」——五条不变式（幂等/只读安全/失败可见/漂移保护/范围声明）+ 触发源抽象（不写死 DSH/cron/CI），qa-execution 新增「自动化执行模式」；③ contracts.json 新增 external_tools 段（六要素 + probe 必填）+ automation 段（无人值守禁写 mock/漂移阈值/报告路径），verify-contracts.py 新增第 9 项「外部工具探测」+ 第 10 项「@档位合法性」，新增 handbook-dependencies.md，网关注入依赖体检（遍历 external_tools 出体检报告），handbook-audit 步骤18 从人工核对升级为机器探测；④ 左移推理新增「校准模式」——低置信度断言首次执行不判 FAIL，三分类归因（推理失真/实现漂移/文档不完整），execution.md 新增校准语义 + story-formats 新增校准差异报告格式；⑤ 断言类型 18→28，新增 10 个视觉样式断言（element-color/background-color/font-size/font-family/font-weight/padding/margin/size/position/border-radius），值支持 @环境档位 后缀，dependencies.json 新增 device_profiles 档位表，design.md 三镜头扩四镜头（新增样式镜头）",
+      "summary": "接口测试统一 Playwright + 自动化能力 spec + 外部工具一等 spec + 左移校准模式 + 视觉样式断言下沉粒度（能力边界再扩张）：① 废弃 CDP Network MCP，接口断言全部走 Playwright MCP（被动观察 browser_network_requests/request + 主动直调 page.request），网关删 cdp_network_{模块名}_available 注入、环境可用性标注表 qa-execution DSH 列升级为完整，cdp_network/server.py 归档；② 新增 automation.md「自动化执行能力 spec」——五条不变式（幂等/只读安全/失败可见/漂移保护/范围声明）+ 触发源抽象（不写死 DSH/cron/CI），qa-execution 新增「自动化执行模式」；③ contracts.json 新增 external_tools 段（六要素 + probe 必填）+ automation 段（无人值守禁写 mock/漂移阈值/报告路径），verify-contracts.py 新增第 9 项「外部工具探测」+ 第 10 项「@档位合法性」，新增 handbook-dependencies.md，网关注入依赖体检（遍历 external_tools 出体检报告），handbook-audit 步骤18 从人工核对升级为机器探测；④ 左移推理新增「校准模式」——低置信度断言首次执行不判 FAIL，三分类归因（推理失真/实现漂移/文档不完整），execution.md 新增校准语义 + story-formats 新增校准差异报告格式；⑤ 断言类型 18→28，新增 10 个视觉样式断言（element-color/background-color/font-size/font-family/font-weight/padding/margin/size/position/border-radius），值支持 @环境档位 后缀，dependencies.json 新增 device_profiles 档位表，design.md 三镜头扩四镜头（新增样式镜头）",
       "changed_files": [
         "contracts.json",
         "tools/verify-contracts.py",
@@ -531,7 +584,7 @@
     {
       "version": "2026-10-22-v3",
       "date": "2026-10-22",
-      "summary": "审计修复（续，处理 P1/P3 级问题）：① cloud-sync.md 脱敏——「实测参考」段与「字段 Identifier 速查表」的产品名/spaceId/标签 identifier/用户 identifier/优先级 ID/类型 ID/workitemTypeIdentifier 全部替换为占位符（{spaceId}/{P0_ID}/{TYPE_ID} 等），消除通用框架项目定制污染（哲学19）；② 删除 4 条悬空 business_related 引用（{项目名}/{模块名}/{模块名} 的 {功能点}/{某平台}、{项目名}/{模块名} 的 {功能点}/{功能点}——均指向业务概念/上游系统而非 story 模块）；③ 4 处静默吞异常补注释说明（server.py 3 处 + read_usage.py 1 处，均为清理/容错/兜底路径的有意静默）",
+      "summary": "审计修复（续，处理 P1/P3 级问题）：① cloud-sync.md 脱敏——「实测参考」段与「字段 Identifier 速查表」的产品名/spaceId/{模块名} identifier/用户 identifier/优先级 ID/类型 ID/workitemTypeIdentifier 全部替换为占位符（{spaceId}/{P0_ID}/{TYPE_ID} 等），消除通用框架项目定制污染（哲学19）；② 删除 4 条悬空 business_related 引用（{项目名}/{模块名}/{模块名} 的 {功能点}/{某平台}、{项目名}/{模块名} 的 {功能点}/{功能点}——均指向业务概念/上游系统而非 story 模块）；③ 4 处静默吞异常补注释说明（server.py 3 处 + read_usage.py 1 处，均为清理/容错/兜底路径的有意静默）",
       "changed_files": [
         "tech-stacks/functional/cloud-sync.md",
         "story:{项目名}/{模块名}/index.json",
@@ -597,7 +650,7 @@
         "tech-stacks/functional/cloud-sync.md",
         "index.json"
       ],
-      "summary": "平台同步 API 实测修正：① directory/list 接口实为 GET（纠正 v5 的 GET→POST 错误修改），返回字段 displayName 非 name；② 所有请求 URL 需追加 _input_charset=utf-8；③ 创建请求用 fieldValueList、查询返回用 customFields（字段名不对称）；④ 端点大小写敏感（testCase/listByDirectory 大写 C vs testcase 小写 c）；⑤ 补充 space 级标签 identifier（未关联版本/V1.0.1）与 assignedTo 实测示例"
+      "summary": "平台同步 API 实测修正：① directory/list 接口实为 GET（纠正 v5 的 GET→POST 错误修改），返回字段 displayName 非 name；② 所有请求 URL 需追加 _input_charset=utf-8；③ 创建请求用 fieldValueList、查询返回用 customFields（字段名不对称）；④ 端点大小写敏感（testCase/listByDirectory 大写 C vs testcase 小写 c）；⑤ 补充 space 级{模块名} identifier（未关联版本/V1.0.1）与 assignedTo 实测示例"
     },
     {
       "version": "2026-07-23-v6",
@@ -614,7 +667,7 @@
         "tech-stacks/functional/cloud-sync.md",
         "index.json"
       ],
-      "summary": "拓扑审计修复（3项阻断级）：① story-formats.md 第34行修正——移除不存在的 context 标记引用（【qa-understand-mode】），改为描述 code.md 的实际行为（从 index.json 直接读取 assert_seq，不依赖 context 标记）；② cloud-sync.md subagent 段标识符速查补全 P3 行（01c2c957d44e12389f330e0af2）+ 新增标签获取指引；③ cloud-sync.md 修复 directory/list API HTTP 方法不一致（GET→POST，与主段落对齐）"
+      "summary": "拓扑审计修复（3项阻断级）：① story-formats.md 第34行修正——移除不存在的 context 标记引用（【qa-understand-mode】），改为描述 code.md 的实际行为（从 index.json 直接读取 assert_seq，不依赖 context 标记）；② cloud-sync.md sub{模块名} 段标识符速查补全 P3 行（01c2c957d44e12389f330e0af2）+ 新增{模块名}获取指引；③ cloud-sync.md 修复 directory/list API HTTP 方法不一致（GET→POST，与主段落对齐）"
     },
     {
       "version": "2026-07-23-v4",
@@ -647,7 +700,7 @@
         "tech-stacks/functional/cloud-sync.md",
         "index.json"
       ],
-      "summary": "subagent 分层体系建设 + audit 升级（4 项变更）：① cloud-sync.md 新增「subagent 执行约束」章节——硬约束（标题前缀优先级/字段完整性/删除安全/执行安全/并发安全边界/同步后验证/错误处理）+ 标识符速查 + API 模板；② handbook-audit.md 审计流水线 16→17 步——新增步骤17「subagent 分层合规检查」(Q)（practices-capability 双向闭合 + 引用粒度 + 触发条件覆盖）；③ handbook-audit.md 步骤5 新增 subagent prompt 模板完整性检查；④ handbook-audit.md 设计哲学 19→20 条——新增哲学20「执行隔离可靠性」（practices 定义隔离内容，capability 定义隔离时机 → 三层闭合验证）"
+      "summary": "sub{模块名} 分层体系建设 + audit 升级（4 项变更）：① cloud-sync.md 新增「sub{模块名} 执行约束」章节——硬约束（标题前缀优先级/字段完整性/删除安全/执行安全/并发安全边界/同步后验证/错误处理）+ 标识符速查 + API 模板；② handbook-audit.md 审计流水线 16→17 步——新增步骤17「sub{模块名} 分层合规检查」(Q)（practices-capability 双向闭合 + 引用粒度 + 触发条件覆盖）；③ handbook-audit.md 步骤5 新增 sub{模块名} prompt 模板完整性检查；④ handbook-audit.md 设计哲学 19→20 条——新增哲学20「执行隔离可靠性」（practices 定义隔离内容，capability 定义隔离时机 → 三层闭合验证）"
     },
     {
       "version": "2026-07-14-v1",
@@ -690,7 +743,7 @@
         "qalore:capability/qa-functional-test/SKILL.md",
         "qalore:capability/qa-case-review/SKILL.md"
       ],
-      "summary": "新增 qa-execution capability（9 项）：① 新建 execution.md — 10 种断言类型权威定义（UI 7 种 + API 3 种）+ 执行规则 + MCP 工具使用约定；② 新建 qa-execution/SKILL.md — 用例执行流程 + 报告格式 + CDP Network MCP 内嵌；③ cases.md 新增「断言规则」章节 — 每个 → 预期： 必须紧跟 → 断言：，由 qa-functional-test 同步产出；④ qa-functional-test SKILL.md 新增「断言覆盖验证」；⑤ qa-case-review SKILL.md 新增断言规则完整性检查；⑥ gateway SKILL.md 路由表新增 qa-execution + capability 列表更新 + 上下文注入新增 playwright_mcp_available + 执行环境 URL；⑦ Phase 2 移除自动化测试；⑧ CDP Network MCP (server.py 519行) 内嵌到 capability/qa-execution/cdp_network/；⑨ TC-{PREFIX}-007/TC-{PREFIX}-011 补断言规则"
+      "summary": "新增 qa-execution capability（9 项）：① 新建 execution.md — 10 种断言类型权威定义（UI 7 种 + API 3 种）+ 执行规则 + MCP 工具使用约定；② 新建 qa-execution/SKILL.md — 用例执行流程 + 报告格式 + CDP Network MCP 内嵌；③ cases.md 新增「断言规则」章节 — 每个 → 预期： 必须紧跟 → 断言：，由 qa-functional-test 同步产出；④ qa-functional-test SKILL.md 新增「断言覆盖验证」；⑤ qa-case-review SKILL.md 新增断言规则完整性检查；⑥ {模块名} SKILL.md 路由表新增 qa-execution + capability 列表更新 + 上下文注入新增 playwright_{模块名}_available + 执行环境 URL；⑦ Phase 2 移除自动化测试；⑧ CDP Network MCP (server.py 519行) 内嵌到 capability/qa-execution/cdp_network/；⑨ TC-{PREFIX}-007/TC-{PREFIX}-011 补断言规则"
     },
     {
       "version": "2026-06-15-v18",
@@ -720,7 +773,7 @@
         "qalore:capability/qa-token-report/SKILL.md",
         "claude:settings.json"
       ],
-      "summary": "审计修复（5 项 / 4 处变更）：① settings.json Hook 配置硬编码路径 C:/Users/HP → %USERPROFILE%（根因：可移植性缺陷——run_silent.bat 的 v14 修复未覆盖运行时入口点，实际 Hook 直接调用 read_usage.py 不经过 .bat）；② qa-token-report/SKILL.md 文档示例同步更新为 %USERPROFILE%；③ practices/index.json handbook-audit when_to_load 修正——从「执行 qalore skill 全面审计时」改为明确标注「人工执行（无自动化触发）」，消除元数据-行为投影失真；④ practices-bootstrap.md 最小格式示例补全 usage_hint 和 conflict_resolution 字段，对齐实际 practices/index.json 格式"
+      "summary": "审计修复（5 项 / 4 处变更）：① settings.json Hook 配置硬编码路径 C:/Users/HP → %USERPROFILE%（根因：可移植性缺陷——run_silent.bat 的 v14 修复未覆盖运行时入口点，实际 Hook 直接调用 read_usage.py 不经过 .bat）；② qa-token-report/SKILL.md 文档示例同步更新为 %USERPROFILE%；③ practices/index.json handbook-audit when_to_load 修正——从「执行 qalore {模块名} 全面审计时」改为明确标注「人工执行（无自动化触发）」，消除元数据-行为投影失真；④ practices-bootstrap.md 最小格式示例补全 usage_hint 和 conflict_resolution 字段，对齐实际 practices/index.json 格式"
     },
     {
       "version": "2026-06-12-v15",
@@ -728,7 +781,7 @@
         "common/handbook-audit.md",
         "index.json"
       ],
-      "summary": "审计方法升级（v14 审计修复驱动 / 7 项提案全部采纳）：① 流水线 12→14 步 — 新增步骤13「Changelog 声明真实性验证」(M)（changelog 声称的变更必须在文件中有对应证据，捕获「声称已修但未修」类错误）；新增步骤14「基础设施健康检查」(N)（扫描可执行文件的硬编码路径、环境假设、错误处理、配置外部化——审计范围首次从 practices/story 数据生态扩展至 skill 自身运行环境）；② 步骤1 新增第 7 项 — changelog 条目 version 字段必填检查（捕获无版本号的不可索引条目）；③ 步骤3 新增「枚举型格式字段专项」— 对 Schema 定义了格式模式的 string 字段（如 {X}::{Y}）正则验证格式合规率，特别标记部分正确但格式不完整的条目；④ 步骤11 新增「强制执行可达性检查」— 验证每个 practices_min_version 声明对应一段会读取它的校验代码路径，声明存在但校验路径缺失 → 孤立版本声明；⑤ 设计哲学 13→15 条 — 新增哲学14「Changelog 是承诺不是收据」（changelog 声明指向可能从未被写入的目标状态，未兑现的 changelog 比没有更危险）；新增哲学15「契约的可执行性与声明同样重要」（声明范围 ≠ 强制执行范围 → 契约不完整）；⑥ handbook-audit.md 章节标题同步（十二步→十四步、十三条→十五条）；practices/index.json handbook-audit summary 同步更新"
+      "summary": "审计方法升级（v14 审计修复驱动 / 7 项提案全部采纳）：① 流水线 12→14 步 — 新增步骤13「Changelog 声明真实性验证」(M)（changelog 声称的变更必须在文件中有对应证据，捕获「声称已修但未修」类错误）；新增步骤14「基础设施健康检查」(N)（扫描可执行文件的硬编码路径、环境假设、错误处理、配置外部化——审计范围首次从 practices/story 数据生态扩展至 {模块名} 自身运行环境）；② 步骤1 新增第 7 项 — changelog 条目 version 字段必填检查（捕获无版本号的不可索引条目）；③ 步骤3 新增「枚举型格式字段专项」— 对 Schema 定义了格式模式的 string 字段（如 {X}::{Y}）正则验证格式合规率，特别标记部分正确但格式不完整的条目；④ 步骤11 新增「强制执行可达性检查」— 验证每个 practices_min_version 声明对应一段会读取它的校验代码路径，声明存在但校验路径缺失 → 孤立版本声明；⑤ 设计哲学 13→15 条 — 新增哲学14「Changelog 是承诺不是收据」（changelog 声明指向可能从未被写入的目标状态，未兑现的 changelog 比没有更危险）；新增哲学15「契约的可执行性与声明同样重要」（声明范围 ≠ 强制执行范围 → 契约不完整）；⑥ handbook-audit.md 章节标题同步（十二步→十四步、十三条→十五条）；practices/index.json handbook-audit summary 同步更新"
     },
     {
       "version": "2026-06-12-v14",
@@ -739,7 +792,7 @@
         "qalore:capability/qa-token-report/run_silent.bat",
         "story:{项目名}/index.json"
       ],
-      "summary": "审计修复（6 项问题 / 7 处变更）：① handbook-audit.md 流水线标题「十一步」→「十二步」（v13 声称但未实际应用的修复，根因：原子变更断裂）；② practices/index.json handbook-audit summary 同步（十一步→十二步、十一条→十三条，根因：副本过期）；③ practices/index.json changelog 第 15 条补充缺失的 version 字段（2026-06-10-v2，根因：JSON 结构完整性缺陷）；④ gateway SKILL.md 版本兼容性检查扩展至基础设施 capability（qa-token-report 等 Hook 触发组件的 practices_min_version 现同样在环境验证阶段校验，根因：消费者-生产者版本契约校验覆盖不全）；⑤ qa-token-report/run_silent.bat 硬编码用户路径改为 %USERPROFILE% 环境变量（根因：可移植性缺陷）；⑥ story/{项目名}/index.json「{模块名}」和「{模块名}」移除不符合 {模块名}::{功能点名} 格式的 business_related 条目共 6 条（待 qa-understand 下次执行时按正确格式重建，根因：Schema 与数据异步漂移）；⑦ v13 changelog 条目 ⑪ 描述修正（六步/十条 → 十一步/十一条 → 十二步/十三条，根因：描述即缓存过期）"
+      "summary": "审计修复（6 项问题 / 7 处变更）：① handbook-audit.md 流水线标题「十一步」→「十二步」（v13 声称但未实际应用的修复，根因：原子变更断裂）；② practices/index.json handbook-audit summary 同步（十一步→十二步、十一条→十三条，根因：副本过期）；③ practices/index.json changelog 第 15 条补充缺失的 version 字段（2026-06-10-v2，根因：JSON 结构完整性缺陷）；④ {模块名} SKILL.md 版本兼容性检查扩展至基础设施 capability（qa-token-report 等 Hook 触发组件的 practices_min_version 现同样在环境验证阶段校验，根因：消费者-生产者版本契约校验覆盖不全）；⑤ qa-token-report/run_silent.bat 硬编码用户路径改为 %USERPROFILE% 环境变量（根因：可移植性缺陷）；⑥ story/{项目名}/index.json「{模块名}」和「{模块名}」移除不符合 {模块名}::{功能点名} 格式的 business_related 条目共 6 条（待 qa-understand 下次执行时按正确格式重建，根因：Schema 与数据异步漂移）；⑦ v13 changelog 条目 ⑪ 描述修正（六步/十条 → 十一步/十一条 → 十二步/十三条，根因：描述即缓存过期）"
     },
     {
       "version": "2026-06-12-v13",
@@ -772,7 +825,7 @@
         "qalore:capability/qa-understand/adapters/synthesis.md",
         "qalore:practices-bootstrap.md"
       ],
-      "summary": "全面审计修复（8项）+ audit 规范自身升级：① gateway capability 列表拆分用户能力/基础设施/未建设三层，Phase 2 死路径移除，启用路径修正；② handbook.md 新增「章节注册表」和「context 标记注册表」，实现跨文件引用可验证和 context 状态有 schema；③ assert_seq 改为各适配器立即更新 index.json（消除 context 标记传递的 ID 冲突风险）；④ 新建 schemas/story-index.schema.md 为 story/index.json schema 权威来源，practices-bootstrap.md 降级为初始化参考；⑤ 所有 capability SKILL.md 添加 practices_min_version 字段，gateway 环境验证阶段新增版本兼容性检查；⑥ 引用更新指向新权威来源；⑦ handbook-audit.md 自身升级——流水线 8→11 步（新增 I 注册表同质性检查 / J 状态通道盘点 / K 消费者-生产者版本契约），设计哲学 9→11 条（新增哲学10 清单的同质性 / 哲学11 一个文档一个角色，哲学5 扩展版本依赖维度，哲学9 扩展状态通道推论）"
+      "summary": "全面审计修复（8项）+ audit 规范自身升级：① {模块名} capability 列表拆分用户能力/基础设施/未建设三层，Phase 2 死路径移除，启用路径修正；② handbook.md 新增「章节注册表」和「context 标记注册表」，实现跨文件引用可验证和 context 状态有 schema；③ assert_seq 改为各适配器立即更新 index.json（消除 context 标记传递的 ID 冲突风险）；④ 新建 schemas/story-index.schema.md 为 story/index.json schema 权威来源，practices-bootstrap.md 降级为初始化参考；⑤ 所有 capability SKILL.md 添加 practices_min_version 字段，{模块名} 环境验证阶段新增版本兼容性检查；⑥ 引用更新指向新权威来源；⑦ handbook-audit.md 自身升级——流水线 8→11 步（新增 I 注册表同质性检查 / J 状态通道盘点 / K 消费者-生产者版本契约），设计哲学 9→11 条（新增哲学10 清单的同质性 / 哲学11 一个文档一个角色，哲学5 扩展版本依赖维度，哲学9 扩展状态通道推论）"
     },
     {
       "version": "2026-06-12-v11",
@@ -789,7 +842,7 @@
         "qalore:capability/qa-understand/adapters/synthesis.md",
         "qalore:practices-bootstrap.md"
       ],
-      "summary": "基础设施重构：① gateway capability 列表拆分用户能力/基础设施/未建设三层，Phase 2 死路径移除；② handbook.md 新增「章节注册表」和「context 标记注册表」，实现跨文件引用可验证和 context 状态有 schema；③ assert_seq 改为各适配器立即更新 index.json（消除 context 标记传递的 ID 冲突风险）；④ 新建 schemas/story-index.schema.md 为 story/index.json schema 权威来源，practices-bootstrap.md 降级为初始化参考"
+      "summary": "基础设施重构：① {模块名} capability 列表拆分用户能力/基础设施/未建设三层，Phase 2 死路径移除；② handbook.md 新增「章节注册表」和「context 标记注册表」，实现跨文件引用可验证和 context 状态有 schema；③ assert_seq 改为各适配器立即更新 index.json（消除 context 标记传递的 ID 冲突风险）；④ 新建 schemas/story-index.schema.md 为 story/index.json schema 权威来源，practices-bootstrap.md 降级为初始化参考"
     },
     {
       "version": "2026-06-12-v10",
@@ -859,7 +912,7 @@
         "qalore:practices-bootstrap.md",
         "story:{项目名}/index.json"
       ],
-      "summary": "全面审计修复（6项）：① practices-bootstrap.md schema 修正 — business_related 格式从嵌套对象改为扁平数组（对齐实际实现）+ 新增项目级 last_updated/移除模块级 last_updated；② story-formats.md 去重 — 删除「统一交接块格式」节内重复的置信度标注表格；③ gateway SKILL.md — Phase 2 capability 路径标注「文件未创建」；④ {项目名} story index.json 补齐 10 模块的 description/tc_prefix/mm_short_id/last_updated"
+      "summary": "全面审计修复（6项）：① practices-bootstrap.md schema 修正 — business_related 格式从嵌套对象改为扁平数组（对齐实际实现）+ 新增项目级 last_updated/移除模块级 last_updated；② story-formats.md 去重 — 删除「统一交接块格式」节内重复的置信度标注表格；③ {模块名} SKILL.md — Phase 2 capability 路径标注「文件未创建」；④ {项目名} story index.json 补齐 10 模块的 description/tc_prefix/mm_short_id/last_updated"
     },
     {
       "version": "2026-06-12-v1",
@@ -875,7 +928,7 @@
         "tech-stacks/functional/story-formats.md",
         "tech-stacks/functional/assertions.md"
       ],
-      "summary": "skill 审查修复：① handbook.md 沟通规范新增外部依赖断点集中提问规则；② story-formats.md 业务逻辑断言格式注释补充多源模式 [来源:text] 说明；③ assertions.md 多源来源标注扩展为三类（text/仓库名/code），修正摘要移除陈旧 Token统计 字段"
+      "summary": "{模块名} 审查修复：① handbook.md 沟通规范新增外部依赖断点集中提问规则；② story-formats.md 业务逻辑断言格式注释补充多源模式 [来源:text] 说明；③ assertions.md 多源来源标注扩展为三类（text/仓库名/code），修正摘要移除陈旧 Token统计 字段"
     },
     {
       "version": "2026-06-10-v1",
@@ -896,7 +949,7 @@
         "tech-stacks/functional/changelog.md",
         "tech-stacks/functional/cases.md"
       ],
-      "summary": "审查修复：① story-formats.md 统一交接块格式更新（信息源补充多仓库格式，回归候选扩展为4种类型）；② changelog.md 断言 changelog 补充文件标题行定义；③ cases.md 跨模块覆盖规则更新（「上下游依赖」节引用改为「[模块::功能点] 标签的上下游断言」，TC 关联标注改为在断言行末追加）"
+      "summary": "审查修复：① story-formats.md 统一交接块格式更新（信息源补充多仓库格式，回归候选扩展为4种类型）；② changelog.md 断言 changelog 补充文件标题行定义；③ cases.md 跨模块覆盖规则更新（「上下游依赖」节引用改为「[模块::功能点] {模块名}的上下游断言」，TC 关联标注改为在断言行末追加）"
     },
     {
       "version": "2026-05-15-v1",
@@ -906,7 +959,7 @@
         "tech-stacks/functional/changelog.md",
         "tech-stacks/functional/story-formats.md"
       ],
-      "summary": "重大架构升级：① 内容文件改为功能点/组件分节，支持原地覆盖更新（断言变更规则 3.1/3.2/3.3）；② 新增业务逻辑/代码逻辑 changelog 文件，变动即记录；③ 断言行末新增 | upd:{版本/日期} 标记和节头 > last-upd:；④ 置信度标注扩展为 7 种（新增✓部分代码确认/代码独立多源/⚠️(代码)）；⑤ 上下游断言新增跨模块结构化标签 [模块::功能点]；⑥ index.json 新增 depends_on 和 business_related 功能级关联字段（从上下游断言聚合）；⑦ 多源代码分析支持：[来源:仓库名] 标注"
+      "summary": "重大架构升级：① 内容文件改为功能点/组件分节，支持原地覆盖更新（断言变更规则 3.1/3.2/3.3）；② 新增业务逻辑/代码逻辑 changelog 文件，变动即记录；③ 断言行末新增 | upd:{版本/日期} 标记和节头 > last-upd:；④ 置信度标注扩展为 7 种（新增✓部分代码确认/代码独立多源/⚠️(代码)）；⑤ 上下游断言新增跨模块结构化{模块名} [模块::功能点]；⑥ index.json 新增 depends_on 和 business_related 功能级关联字段（从上下游断言聚合）；⑦ 多源代码分析支持：[来源:仓库名] 标注"
     },
     {
       "version": "2026-05-11-v3",

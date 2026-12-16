@@ -3,14 +3,16 @@
   "name": "qalore",
   "description": "全栈测试工程师网关：让 AI 的测试能力可沉淀、可校验、可迁移。本清单是 qalore 分发的机器可读声明，供自举安装（qalore-bootstrap.md）与 qa-bootstrap capability 读取。",
   "version_lock": {
-    "skill": "2026-11-23-v2",
-    "practices": "2026-11-23-v2",
-    "audit_alignment": "2026-11-23-v2"
+    "skill": "2026-12-16-v5",
+    "practices": "2026-12-16-v5",
+    "audit_alignment": "2026-12-16-v5"
   },
   "components": {
     "skill": "qalore/",
-    "practices": "practices/",
-    "story_template": "story-template/",
+    "practices": "practices/（含企业级 practices/{企业}/）",
+    "story": "story/（完整业务，完整内容版内置）",
+    "audit": "audit/（依赖图 + 问题分类）",
+    "story_template": "story-template/（仅框架场景备用）",
     "seed_instruction": "qalore-bootstrap.md",
     "agent_adapters": "agents.json",
     "plugins": [
@@ -42,14 +44,14 @@
     "office_xlsx"
   ],
   "story_source": {
-    "type": "git",
-    "url": "git@github.com:leo-liushuhong/qalore-story.git",
-    "note": "场景 B（完整业务）时获取；场景 A（仅框架）时用 story-template/ 空骨架，qalore 首次运行自引导初始化"
+    "type": "builtin-or-git",
+    "git_url": "git@github.com:leo-liushuhong/qalore-story.git",
+    "note": "完整内容版：story 已内置在 story/ 目录（含企业级项目与拆分后模块），无需 clone；测试模型版：按 git_url 获取独立 story 仓库；仅框架：用 story-template/ 空骨架，qalore 首次运行自引导初始化"
   },
   "audit_source": {
-    "type": "git",
-    "url": "git@github.com:leo-liushuhong/audit.git",
-    "note": "audit 数据（依赖图 dependency-map.md + 问题分类 issue-taxonomy.md）+ qalore-audit skill，供 verify 第 11 项对齐校验与变更驱动定点审查使用"
+    "type": "builtin-or-git",
+    "git_url": "git@github.com:leo-liushuhong/audit.git",
+    "note": "完整内容版：audit 数据已内置在 audit/ 目录（依赖图 dependency-map.md + 问题分类 issue-taxonomy.md）；测试模型版：按 git_url 获取；供 verify 第 11 项对齐校验与变更驱动定点审查使用"
   },
   "requires_user_credentials": [
     "飞书 appSecret（lark-cli 需要）",

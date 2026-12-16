@@ -10,4 +10,5 @@
 ## 说明
 
 - 本目录**不含任何业务内容**，符合 qalore 双螺旋分离原则（story = 业务知识库，框架分发物不带业务）。
-- 场景 B（完整业务移植）时，用独立的私有 story 仓库（见 `qalore.manifest.json` 的 `story_source`），不用本骨架。
+- **完整内容版**：本仓库根目录已内置 `story/`（完整业务）与 `audit/` 与 `practices/{企业}/`（企业级），本骨架仅作为「仅框架」场景的备用，默认不使用。
+- 场景 B（完整业务）时，直接用内置的 `story/`，不用本骨架；若走 git 分发，见 `qalore.manifest.json` 的 `story_source`。

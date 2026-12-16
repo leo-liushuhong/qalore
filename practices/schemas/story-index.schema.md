@@ -42,7 +42,7 @@
     "depends_on": {
       "{模块名}": ["string — 本模块调用的该模块的具体组件/服务/接口名"]
     },
-    "business_related": ["string — 本模块业务上影响的其他模块的功能点，格式：{模块名}::{功能点名}"],
+    "business_related": ["string — 本模块业务上影响的其他模块的功能点；项目内格式 {模块名}::{功能点名}（模块名=叶子模块名，容器不作为引用目标）；跨项目格式 {项目名}::{模块名}（模块名可为叶子模块名或容器名）"],
     "code_paths": [
       {
         "path": "string — 代码文件或目录路径",
@@ -160,6 +160,8 @@
 }
 ```
 
+**`note` 字段（自由文本说明，可选）：** `dependencies.json` 顶层、`environments[]`、`accounts[]` 均可带 `note` 字段，承载人类可读的命名约定/登录流程等说明；**note 禁止承载密码/token 明文**（凭证一律走 `credential_ref`，见 `contracts.json#dependencies.invariants.secret_masking`）。携带明文密码的 note 由 verify-contracts.py 第 8 项告警。
+
 **字段所有权：** `environments`/`accounts` 由 gateway 新建项目时引导用户初始化；`inputs` 由 qa-understand 沉淀（输入依赖）；`unverifiable` 由 qa-understand 沉淀（不可测约束）；`write_mocks` 由 qa-functional-test 声明 + qa-case-review 人类确认后写入；`pending_impl`（待开发项清单）与 `out_of_scope`（本期不做清单）由 qa-report / qa-functional-test 沉淀；qa-audit 校验一致性（引用闭环/脱敏/prod 排除/写 mock 确认标记）。
 
 **`pending_impl` / `out_of_scope` 语义：** 二者均为**需求级边界清单**，与 `unverifiable`（环境不可测约束）和 `defects`（已验证外部缺陷）不同——`pending_impl` 记录「PRD 已明确但尚未开发」的项，`out_of_scope` 记录「产品确认本次不做」的用例。
@@ -234,7 +236,7 @@
 ```jsonc
 {
   "locators": {
-    "@metric-card": { "selector": ".metric-card", "strategy": "css", "module": "使用分析" }
+    "@metric-card": { "selector": ".metric-card", "strategy": "css", "module": "{模块名}" }
   }
 }
 ```

@@ -15,7 +15,10 @@
 - `qalore-bootstrap.md` — 本文件（种子指令）
 - `qalore.manifest.json` — 分发清单
 - `agents.json` — agent 适配器注册表
-- `story-template/` — 空 story 骨架
+- `story/` — 完整业务 story（完整内容版已内置，含企业级项目与拆分后模块）
+- `audit/` — 审计数据（已内置，含依赖图 + 问题分类）
+- `practices/{企业}/` — 企业级 practices（已内置，随 practices/ 一起）
+- `story-template/` — 空 story 骨架（仅框架场景备用）
 
 缺任一组件 → 停止并报告「仓库不完整」。
 
@@ -46,7 +49,7 @@
 }
 ```
 
-- `story_path` 若不存在：用 `story-template/` 初始化空骨架（场景 A）；或按 `manifest.story_source` 获取完整业务 story（场景 B）
+- `story_path` 若不存在：完整内容版已内置 `story/` 直接用；否则用 `story-template/` 初始化空骨架（场景 A）；或按 `manifest.story_source` 获取完整业务 story（场景 B）
 - `audit_path` 若不存在：创建空目录 `audit/qalore-audit/`
 - **降级模式（generic）**：无 skill 时，把 `practices/common/handbook.md` 的关键规范（story 维护约定 / 写入协议 / 依赖登记）作为后续任务 prompt 前缀注入，替代 skill 的 context 标记机制
 
@@ -75,7 +78,7 @@
 
 ## 步骤 7：验收
 
-1. 运行 `python3 practices/tools/verify-contracts.py` → 19 项机器校验应全过
+1. 运行 `python3 practices/tools/verify-contracts.py` → 21 项机器校验应全过
 2. 路由冒烟：读 `story-template/` 中一个示例模块，产出 1 条测试用例，验证 skill→practices→story 路由通
 3. 输出「移植验收报告」：
 

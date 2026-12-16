@@ -1,5 +1,5 @@
 {
-  "contracts_version": "2026-12-14-v1",
+  "contracts_version": "2026-12-16-v2",
   "authority_note": "本文件是机器可判定契约的唯一权威源。verify-contracts.py 据此校验所有副本（SKILL.md / adapters / practices .md）与 story 数据的一致性。任何副本不得复制本文件中的定义内容，只能引用（写「见 contracts.json#xxx」）。",
   "assert_seq": {
     "storage_semantics": "下一个待分配的 assert 序号 = 已分配最大序号 + 1，初始为 1",
@@ -67,6 +67,19 @@
     ],
     "nesting": "sub_modules 可递归嵌套容器（建议 ≤2 层）；叶子模块内容文件路径 = story/{项目}/{容器链}/{叶子模块}/{叶子模块}-功能-*.md"
   },
+  "test_dimension": {
+    "authority_note": "测试维度机器可判定契约。语义权威见 tech-stacks/functional/cases.md「测试维度」章节。",
+    "single_value": "测试维度为单一取值，从 6 种封闭集（正向/边界/异常/上下游/状态/权限）中选 1 个，禁止用「/」组合多个维度；单用例命中多维度按主导维度归类（最坏结果维度优先：异常>边界>权限>状态>上下游>正向）",
+    "verify": "维度字段值 ∈ 封闭集 且 不含 '/'；违反 → 阻断"
+  },
+  "module_integrity": {
+    "authority_note": "模块完整性（BL→TC 闭环）机器可判定契约。语义权威见 tech-stacks/functional/cases.md。",
+    "empty_shell": "status.business_logic == true 且 status.tc_count == 0 → 强提示「模块已沉淀业务逻辑但无测试用例」；空壳 + out_of_scope 登记 = 合法，纯空壳 = 提示"
+  },
+  "module_granularity": {
+    "authority_note": "模块粒度阈值机器可判定契约。语义权威见 tech-stacks/functional/cases.md「模块拆分协议」。",
+    "threshold": "status.tc_count > 200 或 assert_seq > 200 → 强提示「疑似粒度过粗」；> 400 → 阻断（须拆分后才可继续该模块用例设计）"
+  },
   "dependencies": {
     "authority_note": "本段是依赖登记（story/{项目}/dependencies.json）机器可判定契约的唯一权威源。verify-contracts.py 据此校验依赖登记数据与访问方法合规性。副本（handbook.md / execution.md / story-formats.md / 各 capability SKILL.md）只引用，不复制定义。",
     "categories": [
@@ -104,7 +117,7 @@
     },
     "invariants": {
       "reference_closure": "每条依赖须被至少一个断言/用例引用；用例引用的依赖必须存在",
-      "secret_masking": "密码/token 不得明文，只允许 secret: 引用或占位符",
+      "secret_masking": "密码/token 不得明文出现在任何字段（含 note 等自由文本）的值中，只允许 secret: 引用或占位符；token 过期时间字段（*_expires* / *_expires_at 等）是时间戳/日期非秘密，豁免明文检查",
       "prod_exclusion": "environment.id == prod ⟹ executable == false",
       "secret_ref_resolution": "credential_ref 格式 secret:{项目}/{账号名}；解析目标由宿主环境提供（环境变量或本地 secret 文件）；不可解析 → 资源相关断言 SKIP（不阻断、不现编凭证）",
       "executable_env": "executable == true ⟹ web_url 非空（可执行环境必有地址）",
@@ -140,7 +153,8 @@
       "acceptance_evidence_required": "缺陷验收结论必须绑定新触发的操作 + 新产生的记录（新流水号/新批次号/新明细 id），证明验收发生在修复之后（语义见 execution.md「验收真实性铁律」）；无新数据证据的验收结论判无效",
       "acceptance_evidence_freshness": "「新」的可判定判据：证据记录时间 > 修复部署/提交时间（部署锚点）；证据时间早于部署锚点（历史脏数据）的验收结论判无效",
       "acceptance_proactive_trigger": "聚合/落账/透传类缺陷须主动触发新操作生成新记录（发对话/购买/配置），不得仅被动读列表最新记录（最新记录可能是部署前旧数据）",
-      "related_tc": "defects[].related_tc（可选）为关联回归用例 ID 列表（TC-{PREFIX}-{seq}），引用闭环：每个 ID 须指向存在的用例；qa-report 缺陷回归清单据此聚合（见 report.md「缺陷统计口径」）"
+      "related_tc": "defects[].related_tc（可选）为关联回归用例 ID 列表（TC-{PREFIX}-{seq}），引用闭环：每个 ID 须指向存在的用例；qa-report 缺陷回归清单据此聚合（见 report.md「缺陷统计口径」）",
+      "acceptance_fresh_execution": "验收证据必须来自本次验收会话新触发的操作，证据记录时间 > 修复部署时间（复用 acceptance_evidence_freshness），且带新触发标记（新记录 id/新批次号）；无新触发标记的验收结论判无效"
     }
   },
   "automation": {
