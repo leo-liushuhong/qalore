@@ -88,7 +88,7 @@ agent 类型：{dsh / claude-code / generic / chat-only}
 能力分级：{完整 / 降级 / 只读}
 skill 挂载：{✅ 已挂载到 ~/.dsh/skills/qalore / ⏭ 跳过（无 skill 机制）}
 配置生成：{✅ ~/.dsh/qalore-config.json}
-机器校验：{19 项 ✅ / ❌（列出失败项）}
+机器校验：{21 项 ✅ / ❌（列出失败项）}
 工具就绪：playwright {✅/❌} | figma {✅/❌} | 云效 {✅/❌} | lark-cli {✅/❌} | psql {✅/❌}
 路由冒烟：{✅ 生成 1 条用例成功 / ❌}
 待填凭证：{飞书 appSecret / 云效 token / figma token（列出未填项）}
