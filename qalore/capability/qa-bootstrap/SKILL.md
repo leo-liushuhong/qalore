@@ -68,6 +68,20 @@ agent 类型 / 能力分级 / skill 版本 / practices 版本 / audit 对齐版�
 工具就绪度 / 待填凭证 / 机器校验结果
 ```
 
+
+### 5. 发布（同步回 git）
+
+触发：用户说「同步到 git / 发布 / 更新测试模型并同步回 git」。
+
+```
+1. 同步核心内容：skill（qalore/ + qalore-audit/）+ practices（公共级）+ audit 数据
+2. 同步分发物：README.md + README.html + qalore-bootstrap.md + agents.json + qalore.manifest.json（version_lock）+ story-template/
+3. 脱敏边界：企业级 practices（practices/{企业}/）+ story/ + secrets 不 git
+4. 校验：回读 version_lock / practices 版本 / 新增文件存在性
+```
+
+> **约束**：更新测试模型不得只同步核心内容（skill/practices/audit），分发物（README 等）必须一并同步更新，否则分发物滞后于核心内容。
+
 ## 约束
 
 - **不现编凭证**：飞书 appSecret / 云效 token / figma token 一律由用户填，本 capability 只引导
