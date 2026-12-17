@@ -52,7 +52,9 @@ practices_min_version: "2026-10-29-v4"
 - `story_path` 字段缺失、为 null 或空字符串 → 停止：「story_path 未配置，请检查 ~/.dsh/qalore-config.json」
 - `{story_path}/` 不存在 → 停止：「story 目录不存在，请创建后重试」
 - `{story_path}/` 存在但无写入权限 → 停止：「story 目录无写入权限：{story_path}」
-- 全部通过 → 将两个路径写入 context，供所有 capability 使用
+- `audit_path` 字段缺失、为 null 或空字符串 → 停止：「audit_path 未配置，请检查 ~/.dsh/qalore-config.json」
+- `{audit_path}/` 不存在或不可读 → 停止：「audit 目录不存在或无法访问：{audit_path}」
+- 全部通过 → 将三个路径写入 context，供所有 capability 使用
 
 **practices 版本一致性验证（路径通过后必执行）：**
 - 读取 `{practices_path}/index.json`，校验 `version == changelog[0].version`
@@ -171,10 +173,12 @@ playwright_mcp_available = {true/false}   ← 依赖体检：Playwright MCP 是�
 
 多个 capability 同时触发时，各自读取 SKILL.md，共享同一套注入变量。
 
-**围栏注入（触发用例设计/缺陷验收前必执行）：**
-- 触发 `qa-functional-test` 前：Read `{practices_path}/tech-stacks/functional/cases.md` 的「围栏清单」章节，把 7 条围栏作为 context 显式注入（AI 必须遵守，不得由用户复述）。
+**围栏注入（触发任何 capability 前必执行）：**
+- 触发 `qa-understand` 前：Read `capability/qa-understand/SKILL.md` 的「围栏清单」章节，把 6 条围栏作为 context 显式注入。
+- 触发 `qa-case-review` 前：Read `capability/qa-case-review/SKILL.md` 的「围栏清单」章节，把 3 条围栏作为 context 显式注入。
+- 触发 `qa-functional-test` 前：Read `{practices_path}/tech-stacks/functional/cases.md` 的「围栏清单」章节，把 7 条围栏作为 context 显式注入。
 - 触发 `qa-execution` 缺陷验收前：注入 `{practices_path}/tech-stacks/functional/execution.md` 的「验收真实性铁律 + 三条验收围栏 + 新实测判据」。
-- 未注入围栏即开始用例设计/缺陷验收 = 偏离 practices。
+- 未注入围栏即开始执行 = 偏离 practices。AI 必须遵守围栏，不得由用户复述。
 
 **依赖登记预检（项目识别后、执行前）：**
 - `{story_path}/{确认项目名}/dependencies.json` 存在 → 三查（违反 → 停止并提示修复）：
