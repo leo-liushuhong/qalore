@@ -73,7 +73,7 @@ qalore/
 
 ### 2. 环境验证（每次任务必执行）
 
-- **路径有效**：practices / story 目录存在且可读写，`index.json` 是合法 JSON。
+- **路径有效**：practices / story / audit 目录存在且可读写，`index.json` 是合法 JSON。
 - **版本一致**：`index.json` 顶层 `version == changelog[0].version`。
 - **能力版本兼容**：每个 capability 的 `practices_min_version` ≤ 当前 practices 版本。
 - **依赖体检**：遍历 `contracts.json` 的外部工具，探测 MCP / CLI 是否可用，产出体检报告注入 context。
