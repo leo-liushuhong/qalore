@@ -211,7 +211,7 @@ DB 断言（`db-field-value` / `db-row-count`）默认只读 SELECT；需要写 
 - **主动造数**：聚合/落账/透传类缺陷须主动触发新操作生成新记录，不得仅被动读列表最新记录（最新记录可能是部署前旧数据）。
 - **回归基线**：验收须覆盖缺陷所属模块 + 其 1-hop 上下游（`depends_on`/`business_related`，见 handbook「双螺旋自迭代模型」上下游测试点机制），避免单一修复衍生其他问题。
 
-验收结论处置：通过 → 外部缺陷系统（云效）流转为终态（已完成）；不通过 → 打回开发侧（回退到待办）。Multica issue 状态由人工流转，验收不直接改 Multica 状态。
+验收结论处置（状态驱动，对象边界见 `tech-stacks/functional/multica-method.md`）：通过 → 缺陷 issue（Multica 通道二）流转 `done` + 外部缺陷系统（云效）流转终态（已完成）；不通过 → 缺陷 issue 流转回 `in_progress`（打回开发侧，@开发 agent）。状态变更与评论留证同一步（先留证据，再改状态）。
 
 ### 评论
 
