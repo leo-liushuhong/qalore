@@ -245,7 +245,7 @@
     "naming_rule": "@小写字母-连字符，项目内唯一；与 @档位 后缀区分（@句柄在参数位置，@档位在值后缀位置）"
   },
   "enterprise": {
-    "authority_note": "企业级分层契约（practices/story 三级分层：公共级/企业级/项目级）。verify 据此校验企业内容未误入公共级、路由键合法、登录态字段契约。语义权威见 practices/{企业}/login-state.md、practices/{企业}/defect-channels.md，本段只放机器可判定不变式。",
+    "authority_note": "企业级分层契约（practices/story 三级分层：公共级/企业级/项目级）。verify 据此校验企业内容未误入公共级、路由键合法、登录态字段契约。语义权威见 practices/{企业}/login-state.md（企业特有内容）、tech-stacks/functional/multica-method.md（缺陷通道映射，公共级），本段只放机器可判定不变式。",
     "routing": {
       "route_key": "story/{企业}/{项目} 提取企业名 + 项目名",
       "layers": {
