@@ -1,8 +1,24 @@
 {
-  "version": "2026-12-16-v6",
+  "version": "2026-12-17-v1",
   "usage_hint": "先读此文件，按需读具体规范，禁止全量读取",
   "conflict_resolution": "规范冲突时，更具体的规范优先：项目特有规范 > 技术栈规范 > 通用规范",
   "changelog": [
+    {
+      "version": "2026-12-17-v1",
+      "date": "2026-12-17",
+      "summary": "公共 spec 补 Multica 方法层 + 缺陷状态验收驱动 + 围栏全触发点注入 + 自迭代补根因收敛/八维硬门槛 + 企业 spec 收敛到仅登录态：①新增 tech-stacks/functional/multica-method.md（issue 操作契约 + 缺陷状态机 todo→in_progress→in_review→done + 对象边界「缺陷 issue 验收驱动/任务单人工流转」+ 需求跟进），缺陷通道映射从企业级移回公共（删除 practices/玩点科技/defect-channels.md，企业级仅留 login-state.md）；②execution.md + qa-execution 缺陷验收处置废除「Multica issue 状态由人工流转」，改为「验收驱动状态：通过→done/不通过→in_progress 打回 + @开发」；③围栏注入从仅覆盖用例设计/缺陷验收扩展为覆盖 qa-understand（6 条）+qa-case-review（3 条）+qa-functional-test（7 条）+qa-execution（验收铁律）全触发点，各 capability 补「围栏清单」锚点；④网关环境验证补 audit_path 校验（audit 是测试模型一部分）；⑤qalore-audit 自迭代补「一句话触发契约 + 根因收敛（问题→≤4 方向）+ 八维硬门槛」，issue-taxonomy 闭合集第 3 次登记（3/3）+ 废弃术语表补「断言(语义A)→测试点」。根因：公共 spec 缺 Multica 方法层致缺陷状态规则错误/需求跟进无方法、围栏注入传播缺口致用户反复补话术、自迭代缺根因收敛致输出 case-by-case。",
+      "changed_files": [
+        "tech-stacks/functional/multica-method.md（新增）",
+        "tech-stacks/functional/execution.md",
+        "qalore:capability/qa-execution/SKILL.md",
+        "qalore:capability/qa-understand/SKILL.md",
+        "qalore:capability/qa-case-review/SKILL.md",
+        "qalore:SKILL.md",
+        "qalore-audit:SKILL.md",
+        "audit:dependency-map.md + issue-taxonomy.md",
+        "玩点科技/index.json（收敛到仅 login_state）+ 删除 defect-channels.md"
+      ]
+    },
     {
       "version": "2026-12-16-v6",
       "date": "2026-12-16",
@@ -21,17 +37,17 @@
         "qalore:SKILL.md",
         "qalore:practices-bootstrap.md",
         "audit:dependency-map.md + issue-taxonomy.md",
-        "story:{模块名}/*（BL/CL/DL + index.json，含拆分映射与测试执行约定）"
+        "story:玩点科技/*（BL/CL/DL + index.json，含拆分映射与测试执行约定）"
       ]
     },
 
     {
       "version": "2026-12-16-v5",
       "date": "2026-12-16",
-      "summary": "登录态绕过登录方法落地 + 契约术语澄清（评审修复）：①contracts.json dependencies.invariants.secret_masking 补「token 过期时间字段（*_expires*）豁免明文检查」，消除「token 秘密」与「token 过期时间」术语模糊（scan_secrets 已排除 expires，契约层同步）；②practices/{模块名}/login-state.md 补「登录态绕过登录方法」（session 注入 {模块名}.portal.auth.session.v1 + reload 关键点 + token 换发 + 字段结构），具体域名改占位符（脱敏）。根因：前端 UI 绕过登录实测成功（session 注入后必须 reload 而非 goto），沉淀通用方法供未来 UI 测试复用；qalore-audit 评审发现 secret_masking 术语模糊 + 域名脱敏 2 处次要问题。",
+      "summary": "登录态绕过登录方法落地 + 契约术语澄清（评审修复）：①contracts.json dependencies.invariants.secret_masking 补「token 过期时间字段（*_expires*）豁免明文检查」，消除「token 秘密」与「token 过期时间」术语模糊（scan_secrets 已排除 expires，契约层同步）；②practices/玩点科技/login-state.md 补「登录态绕过登录方法」（session 注入 wanpix.portal.auth.session.v1 + reload 关键点 + token 换发 + 字段结构），具体域名改占位符（脱敏）。根因：前端 UI 绕过登录实测成功（session 注入后必须 reload 而非 goto），沉淀通用方法供未来 UI 测试复用；qalore-audit 评审发现 secret_masking 术语模糊 + 域名脱敏 2 处次要问题。",
       "changed_files": [
         "contracts.json",
-        "{模块名}/login-state.md"
+        "玩点科技/login-state.md"
       ]
     },
     {
@@ -45,20 +61,20 @@
     {
       "version": "2026-12-16-v3",
       "date": "2026-12-16",
-      "summary": "全量审计修复（跨模块引用闭环）：①cases.md 拆分协议第 5 条补 dependencies.json 的 permission_scope/defects.mapped_to/pending_impl.module/out_of_scope.module 引用同步（原只列 business_related/depends_on，导致拆分后产生 18 处悬空）；②schema business_related 扩展跨项目引用格式 {项目名}::{模块名}（模块名可为叶子或容器，原仅支持项目内 {模块名}::{功能点名}，导致 21 处跨项目关联被误报悬空）；③story 侧 20 处悬空引用改指——permission_scope「{模块名}/{模块名}」改指拆后子模块、defect mapped_to「{模块名}::XXX」按功能点归属改指、pending_impl「{模块名}+菜单配置」改「{模块名}」、business_related「{模块名}::{模块名}引用/{模块名}::{模块名}」改指到叶子名。根因：拆分协议遗漏 dependencies.json 引用同步 + business_related 不支持跨项目关联——本质是引用闭环的扫描范围不完整。",
+      "summary": "全量审计修复（跨模块引用闭环）：①cases.md 拆分协议第 5 条补 dependencies.json 的 permission_scope/defects.mapped_to/pending_impl.module/out_of_scope.module 引用同步（原只列 business_related/depends_on，导致拆分后产生 18 处悬空）；②schema business_related 扩展跨项目引用格式 {项目名}::{模块名}（模块名可为叶子或容器，原仅支持项目内 {模块名}::{功能点名}，导致 21 处跨项目关联被误报悬空）；③story 侧 20 处悬空引用改指——permission_scope「知识库/企业知识库」改指拆后子模块、defect mapped_to「企业知识库::XXX」按功能点归属改指、pending_impl「垂直产品配置+菜单配置」改「垂直产品配置」、business_related「企业知识库::知识库引用/计费配置::资源包配置」改指到叶子名。根因：拆分协议遗漏 dependencies.json 引用同步 + business_related 不支持跨项目关联——本质是引用闭环的扫描范围不完整。",
       "changed_files": [
         "tech-stacks/functional/cases.md",
         "schemas/story-index.schema.md",
-        "story:{模块名}/*（20 处悬空引用改指）"
+        "story:玩点科技/*（20 处悬空引用改指）"
       ]
     },
     {
       "version": "2026-12-16-v2",
       "date": "2026-12-16",
-      "summary": "模块拆分协议落地修正（实战拆 6 模块驱动）：①cases.md「模块拆分协议」修正——原「TC ID 平移不重编」与 verify 第 6 项「TC 前缀 == tc_prefix」冲突，改为「TC/断言重新编号（新 prefix 从 001 起），历史 changelog/执行报告保留旧 ID（历史快照不改写）」，并补「拆分前功能点对齐」（TC UI 命名归一为 BL 业务命名 + 混入用例拆出）与「assert_seq 重起」；②story 侧 6 个粒度过粗模块拆分——{模块名}（443，含拆出「{模块名}」80 个 workspace 框架混入用例）、{模块名}（531）、{模块名} {模块名}（270）、{模块名} admin（257）、{模块名}（186）、{模块名}（231）→ 25 子模块，1918 用例 + 断言全部重新编号，verify 第 21 项粒度提示从 6 处降至 0。根因：拆分协议「平移不重编」与机器约束「TC 前缀==tc_prefix」冲突；TC 功能点用 UI 命名与 BL 业务命名不一致且混入框架用例——本质是拆分协议未机器化校验 + BL/TC 功能点未对齐。",
+      "summary": "模块拆分协议落地修正（实战拆 6 模块驱动）：①cases.md「模块拆分协议」修正——原「TC ID 平移不重编」与 verify 第 6 项「TC 前缀 == tc_prefix」冲突，改为「TC/断言重新编号（新 prefix 从 001 起），历史 changelog/执行报告保留旧 ID（历史快照不改写）」，并补「拆分前功能点对齐」（TC UI 命名归一为 BL 业务命名 + 混入用例拆出）与「assert_seq 重起」；②story 侧 6 个粒度过粗模块拆分——新聊天（443，含拆出「工作台框架」80 个 workspace 框架混入用例）、企业知识库（531）、知识库 wanpix（270）、知识库 admin（257）、定时任务（186）、成员管理（231）→ 25 子模块，1918 用例 + 断言全部重新编号，verify 第 21 项粒度提示从 6 处降至 0。根因：拆分协议「平移不重编」与机器约束「TC 前缀==tc_prefix」冲突；TC 功能点用 UI 命名与 BL 业务命名不一致且混入框架用例——本质是拆分协议未机器化校验 + BL/TC 功能点未对齐。",
       "changed_files": [
         "tech-stacks/functional/cases.md",
-        "story:{模块名}/*（6 模块拆分 + index.json 重构 + 归档原 BL/TC）"
+        "story:玩点科技/*（6 模块拆分 + index.json 重构 + 归档原 BL/TC）"
       ]
     },
     {
@@ -73,22 +89,22 @@
         "tools/verify-contracts.py",
         "qalore:SKILL.md",
         "qalore:capability/qa-execution/SKILL.md",
-        "story:{模块名}/{模块名}/{模块名}/{模块名}-功能-业务逻辑.md",
-        "story:{模块名}/{模块名}/dependencies.json",
-        "story:{模块名}/*（维度归一 8 个 TC 文件 + 已废弃用例 2 个 TC 文件）"
+        "story:玩点科技/市场洞察/新聊天/新聊天-功能-业务逻辑.md",
+        "story:玩点科技/企业门户（用户侧）/dependencies.json",
+        "story:玩点科技/*（维度归一 8 个 TC 文件 + 已废弃用例 2 个 TC 文件）"
       ]
     },
     {
       "version": "2026-12-14-v2",
       "date": "2026-12-14",
-      "summary": "三级 spec 架构落地（公共级/企业级/项目级分层 + 登录态生命周期 + 缺陷双通道 + 自迭代优化协议）：①contracts.json 新增 enterprise 段——routing（story/{企业}/{项目} 三级路由 L0→L1→L2 逐级覆盖）、enterprise_markers（脱敏判据清单，verify 据此阻断企业内容误入公共级）、login_state（login_token_ref↔token_expires_at 原子对 + now>expires_at 过期唯一权威 + 临时缓存=单任务）+ contracts_version 升至 2026-12-14-v1；②新增企业级 practices/{模块名}/（login-state.md 登录态生命周期 + defect-channels.md 缺陷平台双通道 + 企业 index.json）；③qa-execution 补 UI 测试登录态装载（token 注入绕过登录/过期密码重登刷新/未登记账号临时缓存）；④qa-functional-test 补覆盖拓扑第一轮强制（通道轴+边界值为第一轮强制展开项）；⑤网关补任务收尾自迭代检查（C0 触发，七类对齐信号）；⑥qalore-audit 补自迭代优化协议（C1-C6 六步 + 八维检查契约）。story 侧：各项目整体迁入 story/{模块名}/ 企业级目录。根因：practices 无公共/企业分层致 token 后门有泄漏开源风险、缺陷通道/登录态无 spec、自迭代优化方法未 spec 化致每次人工 query 推动——本质是「三级分层缺失 + 自迭代方法未 spec 化」。",
+      "summary": "三级 spec 架构落地（公共级/企业级/项目级分层 + 登录态生命周期 + 缺陷双通道 + 自迭代优化协议）：①contracts.json 新增 enterprise 段——routing（story/{企业}/{项目} 三级路由 L0→L1→L2 逐级覆盖）、enterprise_markers（脱敏判据清单，verify 据此阻断企业内容误入公共级）、login_state（login_token_ref↔token_expires_at 原子对 + now>expires_at 过期唯一权威 + 临时缓存=单任务）+ contracts_version 升至 2026-12-14-v1；②新增企业级 practices/玩点科技/（login-state.md 登录态生命周期 + defect-channels.md 缺陷平台双通道 + 企业 index.json）；③qa-execution 补 UI 测试登录态装载（token 注入绕过登录/过期密码重登刷新/未登记账号临时缓存）；④qa-functional-test 补覆盖拓扑第一轮强制（通道轴+边界值为第一轮强制展开项）；⑤网关补任务收尾自迭代检查（C0 触发，七类对齐信号）；⑥qalore-audit 补自迭代优化协议（C1-C6 六步 + 八维检查契约）。story 侧：各项目整体迁入 story/玩点科技/ 企业级目录。根因：practices 无公共/企业分层致 token 后门有泄漏开源风险、缺陷通道/登录态无 spec、自迭代优化方法未 spec 化致每次人工 query 推动——本质是「三级分层缺失 + 自迭代方法未 spec 化」。",
       "changed_files": [
         "contracts.json",
         "qalore:SKILL.md",
         "qalore:capability/qa-execution/SKILL.md",
         "qalore:capability/qa-functional-test/SKILL.md",
         "qalore-audit:SKILL.md",
-        "story:{模块名}/*"
+        "story:玩点科技/*"
       ]
     },
     {
@@ -174,7 +190,7 @@
     {
       "version": "2026-11-23-v1",
       "date": "2026-11-23",
-      "summary": "{模块名}测试复盘驱动的 4 项优化（缺陷闭环 + 规范漂移机器防线 + 脱敏修复 + audit 同步）：① contracts.json#defects 新增 status 合法枚举（对齐云效 6 态，verify 第14项据此校验）；② report.md 遗留缺陷定义对齐云效枚举 + 缺陷统计新增回归清单（from related_tc）+ 字段契约补文档标题来源/缺陷统计范围 2 细节；③ cases.md 测试维度承认「状态」「权限」2 种项目扩展维度 + 映射规则；④ execution.md message-contains 补持久文本示例清单；⑤ tools/yunxiao-upload-attachment.py 脱敏（组织 ID 改必填参数 + MCP 端点改环境变量）；⑥ verify-contracts.py 新增第19项「用例质量校验」（维度/message-contains 误用/断言紧跟/优先级合法值）+ 第14项补 status 枚举校验。audit 侧同步：dependency-map 补登记 yunxiao 脚本 + verify 项数 18→19 + contracts 补 defects 枚举合约点；issue-taxonomy 补维度漂移/message-contains 案例 + 快速清单补用例质量 4 项。",
+      "summary": "应用市场测试复盘驱动的 4 项优化（缺陷闭环 + 规范漂移机器防线 + 脱敏修复 + audit 同步）：① contracts.json#defects 新增 status 合法枚举（对齐云效 6 态，verify 第14项据此校验）；② report.md 遗留缺陷定义对齐云效枚举 + 缺陷统计新增回归清单（from related_tc）+ 字段契约补文档标题来源/缺陷统计范围 2 细节；③ cases.md 测试维度承认「状态」「权限」2 种项目扩展维度 + 映射规则；④ execution.md message-contains 补持久文本示例清单；⑤ tools/yunxiao-upload-attachment.py 脱敏（组织 ID 改必填参数 + MCP 端点改环境变量）；⑥ verify-contracts.py 新增第19项「用例质量校验」（维度/message-contains 误用/断言紧跟/优先级合法值）+ 第14项补 status 枚举校验。audit 侧同步：dependency-map 补登记 yunxiao 脚本 + verify 项数 18→19 + contracts 补 defects 枚举合约点；issue-taxonomy 补维度漂移/message-contains 案例 + 快速清单补用例质量 4 项。",
       "changed_files": [
         "contracts.json",
         "tech-stacks/functional/report.md",
@@ -221,11 +237,11 @@
         "qalore:capability/qa-execution/SKILL.md",
         "qalore:capability/qa-functional-test/SKILL.md",
         "qalore:capability/qa-understand/adapters/synthesis.md",
-        "story:{模块名}/素材/成品/成品-功能-测试用例.md",
-        "story:{模块名}/{模块名}/{模块名}-功能-测试用例.md",
-        "story:{模块名}/{模块名}/{模块名}-功能-测试用例.md",
-        "story:{模块名}/素材/素材编辑/素材编辑-功能-测试用例.md",
-        "story:{模块名}.admin/atomic/atomic-功能-测试用例.md"
+        "story:wanpix/素材/成品/成品-功能-测试用例.md",
+        "story:玩点多多/成品库/成品库-功能-测试用例.md",
+        "story:玩点多多/素材库/素材库-功能-测试用例.md",
+        "story:wanpix/素材/素材编辑/素材编辑-功能-测试用例.md",
+        "story:wanpix.admin/atomic/atomic-功能-测试用例.md"
       ]
     },
     {
@@ -475,7 +491,7 @@
     {
       "version": "2026-10-29-v4",
       "date": "2026-10-29",
-      "summary": "双螺旋分离纲领落地 + 业务内容泄漏全量清除：① handbook.md 新增「双螺旋自迭代模型」章节（业务螺旋 story=唯一业务{模块名} / 方法螺旋 qalore=纯测试+企业 spec，断言契约碱基配对，审计闭环自迭代）+ 强化「通用性约束」补「业务内容完整定义」10 类清单（项目名/业务模块/API端点/组件服务/CSS类名/内部变量/产品文案/DB数据/TC ID/URL路径）；② 清除 72+ 处业务内容泄漏（cases.md 34、qa-execution 32、execution.md 6、output.md 1、qa-understand 1、qa-functional-test 2），统一「业务值→占位符、格式结构保留」；③ handbook-audit.md 扩展「通用性合规」检查词表（从只查公司名/系统名/模块名 → 对齐 10 类业务内容完整定义）+「项目特定数据」检查补真实 API 端点/DB 连接串，补齐自迭代盲区",
+      "summary": "双螺旋分离纲领落地 + 业务内容泄漏全量清除：① handbook.md 新增「双螺旋自迭代模型」章节（业务螺旋 story=唯一业务知识库 / 方法螺旋 qalore=纯测试+企业 spec，断言契约碱基配对，审计闭环自迭代）+ 强化「通用性约束」补「业务内容完整定义」10 类清单（项目名/业务模块/API端点/组件服务/CSS类名/内部变量/产品文案/DB数据/TC ID/URL路径）；② 清除 72+ 处业务内容泄漏（cases.md 34、qa-execution 32、execution.md 6、output.md 1、qa-understand 1、qa-functional-test 2），统一「业务值→占位符、格式结构保留」；③ handbook-audit.md 扩展「通用性合规」检查词表（从只查公司名/系统名/模块名 → 对齐 10 类业务内容完整定义）+「项目特定数据」检查补真实 API 端点/DB 连接串，补齐自迭代盲区",
       "changed_files": [
         "common/handbook.md",
         "common/handbook-audit.md",
