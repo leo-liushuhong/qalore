@@ -1,8 +1,17 @@
 {
-  "version": "2026-12-21-v6",
+  "version": "2026-12-21-v7",
   "usage_hint": "先读此文件，按需读具体规范，禁止全量读取",
   "conflict_resolution": "规范冲突时，更具体的规范优先：项目特有规范 > 技术栈规范 > 通用规范",
   "changelog": [
+    {
+      "version": "2026-12-21-v7",
+      "date": "2026-12-21",
+      "summary": "同步规范落地（一条指令同步）：qa-bootstrap「5. 发布」更新为 DSH 环境实际流程——app/cli 共享 ~/.dsh 唯一真源→git（免二次同步）、GitHub Contents API 通道（本机无 git.exe + pwsh/python 无网络，用 cua_run_code/浏览器 fetch）、文件映射表、sync-to-github.mjs 一条指令步骤；新增 tools/sync-to-github.mjs 可复用同步脚本（读 qalore-config.json + .github-token → 推 qalore.git + audit.git）。根因：旧「5. 发布」假设 git.exe 存在，DSH 环境无 git.exe 且沙箱无网络，需记录实际通道与唯一真源事实，避免每次重新排查。",
+      "changed_files": [
+        "qalore:capability/qa-bootstrap/SKILL.md",
+        "repo:tools/sync-to-github.mjs（新增）"
+      ]
+    },
     {
       "version": "2026-12-21-v6",
       "date": "2026-12-21",
