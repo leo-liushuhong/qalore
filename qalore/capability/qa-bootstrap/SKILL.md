@@ -77,6 +77,8 @@ agent 类型 / 能力分级 / skill 版本 / practices 版本 / audit 对齐版�
 
 **同步通道（本机无 git.exe）**：走 GitHub Contents API（`https://api.github.com/repos/{owner}/{repo}/contents/{path}`），凭证 = `{repo_root}/.github-token`（Bearer token，需 repo 权限）。需 VPN + 有网络的环境（本机 pwsh/python 沙箱无网络，用 cua_run_code 或浏览器 fetch）。
 
+**发布入口（GitHub Pages）**：仓库已启用 GitHub Pages（source = main 根），`README.html` 渲染版 URL = `https://leo-liushuhong.github.io/qalore/README.html`。`README.md` 顶部须保留「📄 图文版页面」切换声明指向该 URL——GitHub 里点 `README.html` 只显示源码，用户靠该链接看到渲染版页面。若 Pages 失效（返回 404），用 `POST /repos/leo-liushuhong/qalore/pages`（body `{"source":{"branch":"main","path":"/"}}`）重新启用。
+
 **文件映射**：
 | 源 | 目标仓库 | 目标路径 |
 |----|---------|---------|
