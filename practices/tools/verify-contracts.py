@@ -318,7 +318,7 @@ def check_index_version_consistency(practices, story):
 
 
 def check_dependencies(story, contracts):
-    """校验依赖登记：prod 排除 + 秘密脱敏 + 写 mock 确认标记（审计步骤：依赖一致性）。"""
+    """校验依赖登记：生产 write-mock 排除 + 秘密脱敏 + 写 mock 确认标记（审计步骤：依赖一致性）。"""
     problems = []
     total = 0
     dep_files = glob.glob(os.path.join(story, "**", "dependencies.json"), recursive=True)
@@ -331,11 +331,8 @@ def check_dependencies(story, contracts):
         except Exception as e:
             problems.append(f"[dependencies] {rel}: JSON 解析失败：{e}")
             continue
-        # prod 排除：environment.id == prod ⟹ executable == false
+        # 环境校验：executable == true ⟹ web_url 非空（生产可回归，不再阻断 prod executable；prod write-mock 排除见 safety_fence.environment 语义围栏）
         for env in d.get("environments", []):
-            if env.get("id") == "prod" and env.get("executable") is True:
-                problems.append(f"[dependencies] {rel}: 环境 'prod' 的 executable 为 true，违反 prod_exclusion")
-            # 可执行环境：executable == true ⟹ web_url 非空
             if env.get("executable") is True and not env.get("web_url"):
                 problems.append(f"[dependencies] {rel}: 环境 '{env.get('id', '?')}' executable 为 true 但 web_url 为空，违反 executable_env")
         # 凭证解析格式：credential_ref 必须 secret: 前缀且非空
@@ -369,12 +366,22 @@ def check_dependencies(story, contracts):
         for wm in d.get("write_mocks", []):
             if not wm.get("confirmed_by") or not wm.get("confirmed_date"):
                 problems.append(f"[dependencies] {rel}: 写 mock '{wm.get('id', '?')}' 缺确认标记（confirmed_by/confirmed_date）")
-        # DB 连接闭环：TC 文件 db 测试点的「连接」参数必须存在于 databases[].ref
+        # 生产排除：write_mocks[].environment 不得指向生产环境（safety_fence.environment：write-mock 恒排除 prod）
+        prod_env_ids = {e.get("id", "") for e in d.get("environments", []) if re.search(r"prod|production|online|release|正式|生产", str(e.get("id", "")), re.I)}
+        for wm in d.get("write_mocks", []):
+            env = wm.get("environment")
+            if not env:
+                problems.append(f"[dependencies] {rel}: 写 mock '{wm.get('id', '?')}' 缺 environment 字段（无法校验 prod 排除，违反 safety_fence.environment）")
+            elif env in prod_env_ids:
+                problems.append(f"[dependencies] {rel}: 写 mock '{wm.get('id', '?')}' 目标环境 '{env}' 为生产环境，违反 safety_fence.environment（write-mock 恒排除 prod）")
+        # DB 连接闭环：TC 文件 db 测试点的「连接」参数必须存在于 databases[].ref 或 databases[].table_scope（表名反查库）
         refs = set()
         for env in d.get("environments", []):
             for db in env.get("databases", []):
                 if db.get("ref"):
                     refs.add(db["ref"])
+                for t in db.get("table_scope", []):
+                    refs.add(t)
         base = os.path.dirname(df)
         for tc in glob.glob(os.path.join(base, "**", "*-功能-测试用例.md"), recursive=True):
             with open(tc, encoding="utf-8") as f:
@@ -382,7 +389,7 @@ def check_dependencies(story, contracts):
             for m in re.findall(r"db-(?:field-value|row-count)\(([^,)]+)", txt):
                 conn = m.strip().strip('"').strip("'")
                 if conn and conn not in refs:
-                    problems.append(f"[dependencies] {rel}: DB 断言引用连接 '{conn}' 不在 databases[].ref 中，违反 db_connection_closure")
+                    problems.append(f"[dependencies] {rel}: DB 断言引用连接 '{conn}' 不在 databases[].ref 或 table_scope 中，违反 db_connection_closure")
     return total, problems
 
 
@@ -464,6 +471,21 @@ def check_audit_alignment(practices):
     m2 = re.search(r"audit 版本\*\*[：:]\s*`([0-9]{4}-[0-9]{2}-[0-9]{2}-v[0-9]+)`", content)
     if not m2:
         problems.append(f"[audit] 依赖图头部缺少「audit 版本」声明：{dm}")
+    # 引用闭合（去内容化后，依赖图只引用章节名不复制内容；改名→引用悬空→此处捕获，替代单一 started_3 内容锚点）
+    mm = os.path.join(practices, "tech-stacks", "functional", "multica-method.md")
+    if os.path.exists(mm):
+        with open(mm, encoding="utf-8") as f:
+            mm_content = f.read()
+        headings = set()
+        for h in re.findall(r"^##\s+(.+?)\s*$", mm_content, re.M):
+            headings.add(h.split("（")[0].split("(")[0].strip())
+        msec = re.search(r"### `practices/tech-stacks/functional/multica-method\.md`.*?(?=\n### |\Z)", content, re.S)
+        if msec:
+            for line in msec.group(0).splitlines():
+                if line.strip().startswith("- `capability/"):
+                    for ref in re.findall(r"「([^」]+)」", line):
+                        if ref not in headings:
+                            problems.append(f"[audit] 依赖图引用 multica 章节「{ref}」不存在（引用悬空/改名残留）：{dm}")
     return 1, problems
 
 
