@@ -91,6 +91,8 @@ agent 类型 / 能力分级 / skill 版本 / practices 版本 / audit 对齐版�
 3. 跑 `{repo_root}/tools/sync-to-github.mjs`（或等价 API 逻辑）推送到 qalore.git + audit.git
 4. 校验：回读远程 `version_lock` / `practices/index.json` version / audit 依赖图「对齐版本」，三者 == 当前 version
 
+**同步语义（防误判）**：脚本是 **content-diff**——只有内容实际变化的文件才产生新 commit；内容未变的分发物（`story-template/`、`agents.json`、`.gitignore`、`README.html` 等版本稳定文件）保留原 commit，不会强行重推。判断「是否该更新」看**内容本身是否漂移**，不是看 commit 时间；`README.html` 是营销级定制页，只有能力/分层/纲领级变更才需要同步更新，spec 细节级变更不进营销页。
+
 > **约束**：更新测试模型不得只同步核心内容（skill/practices/audit），分发物（README/HTML/manifest/bootstrap/agents/story-template）必须一并同步更新，否则分发物滞后于核心内容；README.html 为定制样式页，内容变更时同步更新对应段落；企业级 practices（`practices/{企业}/`）+ story/ + secrets 恒不 git。
 
 ## 约束
