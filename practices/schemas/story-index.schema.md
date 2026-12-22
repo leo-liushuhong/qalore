@@ -154,7 +154,7 @@
   }],
   "inputs": [{ "type": "text|technical|design", "source": "{URL/路径}", "trust": "官方文档|需求文档|推断" }],
   "unverifiable": [{ "id": "DEP-{PREFIX}-{seq}", "symptom": "{症状/错误码}", "locate_path": "{定位路径}" }],
-  "write_mocks": [{ "id": "{标识}", "target": "{表/字段/键}", "method": "{操作}", "confirmed_by": "{确认人}", "confirmed_date": "{YYYY-MM-DD}" }],
+  "write_mocks": [{ "id": "{标识}", "environment": "{环境 id}", "target": "{表/字段/键}", "method": "{操作}", "confirmed_by": "{确认人}", "confirmed_date": "{YYYY-MM-DD}" }],
   "pending_impl": [{ "module": "{模块}", "item": "{待开发项}", "prd": "{版本}", "status": "待开发" }],
   "out_of_scope": [{ "module": "{模块}", "tc_id": "TC-{PREFIX}-{seq}", "title": "{标题}", "reason": "{原因}", "scope": "{测试计划}" }]
 }
