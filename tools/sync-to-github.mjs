@@ -1,6 +1,7 @@
 // qalore 同步脚本：唯一真源（live）→ GitHub（qalore.git + audit.git）
 // 用法：在有网络的环境运行（本机 pwsh/python 无网络，用 cua_run_code 或浏览器 fetch）
 // 前置：~/.dsh/qalore-config.json 已配置；{repo_root}/.github-token 存在（Bearer token，需 repo 权限）
+// 语义：content-diff —— 仅内容变化的文件推新 commit，内容相同的文件跳过（保留原 commit）
 
 import fs from 'node:fs';
 import path from 'node:path';
