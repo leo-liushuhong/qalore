@@ -71,16 +71,27 @@ agent 类型 / 能力分级 / skill 版本 / practices 版本 / audit 对齐版�
 
 ### 5. 发布（同步回 git）
 
-触发：用户说「同步到 git / 发布 / 更新测试模型并同步回 git」。
+触发：用户说「同步到 git / 发布 / 更新测试模型并同步回 git / 一个指令同步」。
 
-```
-1. 同步核心内容：skill（qalore/ + qalore-audit/）+ practices（公共级）+ audit 数据
-2. 同步分发物：README.md + README.html + qalore-bootstrap.md + agents.json + qalore.manifest.json（version_lock）+ story-template/
-3. 脱敏边界：企业级 practices（practices/{企业}/）+ story/ + secrets 不 git
-4. 校验：回读 version_lock / practices 版本 / 新增文件存在性
-```
+**前置事实（DSH 环境，免二次同步）**：dsh app（GUI）与 dsh cli（Multica/命令行）共享同一 `~/.dsh`。skill 唯一真源 = `~/.dsh/skills/qalore/` + `~/.dsh/skills/qalore-audit/`；数据唯一真源 = `~/.dsh/qalore-config.json` 指向的 `practices_path` / `audit_path`。**不存在第二份安装，无需 app/cli 二次同步**——只同步「唯一真源 → git」。
 
-> **约束**：更新测试模型不得只同步核心内容（skill/practices/audit），分发物（README 等）必须一并同步更新，否则分发物滞后于核心内容。
+**同步通道（本机无 git.exe）**：走 GitHub Contents API（`https://api.github.com/repos/{owner}/{repo}/contents/{path}`），凭证 = `{repo_root}/.github-token`（Bearer token，需 repo 权限）。需 VPN + 有网络的环境（本机 pwsh/python 沙箱无网络，用 cua_run_code 或浏览器 fetch）。
+
+**文件映射**：
+| 源 | 目标仓库 | 目标路径 |
+|----|---------|---------|
+| `~/.dsh/skills/qalore/**`（排除 .DS_Store） | qalore.git | `qalore/**` |
+| `{practices_path}/**`（排除 `{企业}/`、.DS_Store，见 .gitignore） | qalore.git | `practices/**` |
+| `{repo_root}/` 分发物（manifest/bootstrap/agents/README.md/README.html/.gitignore/story-template/） | qalore.git | 仓库根 |
+| `{audit_path}/qalore-audit/**` + `qalore-audit-design-philosophy.md` + `README.md` | audit.git | 同路径 |
+
+**步骤（一条指令 = 跑脚本 + 校验）**：
+1. 跑 `verify-contracts.py` 确认 21 项全绿（同步前机器一致性门槛）
+2. 更新 `qalore.manifest.json` 的 `version_lock` 三元组 = 当前 practices `version`
+3. 跑 `{repo_root}/tools/sync-to-github.mjs`（或等价 API 逻辑）推送到 qalore.git + audit.git
+4. 校验：回读远程 `version_lock` / `practices/index.json` version / audit 依赖图「对齐版本」，三者 == 当前 version
+
+> **约束**：更新测试模型不得只同步核心内容（skill/practices/audit），分发物（README/HTML/manifest/bootstrap/agents/story-template）必须一并同步更新，否则分发物滞后于核心内容；README.html 为定制样式页，内容变更时同步更新对应段落；企业级 practices（`practices/{企业}/`）+ story/ + secrets 恒不 git。
 
 ## 约束
 
