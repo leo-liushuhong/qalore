@@ -4,7 +4,7 @@ description: >
   用例评审。由 qalore 调用，不独立触发。
   对测试用例执行多层质量检查，输出问题报告。不产生持久化产物，报告仅在对话中呈现。
   修复路径由 qa-functional-test 承接。
-practices_min_version: "2026-10-29-v4"
+practices_min_version: "2026-12-21-v2"
 ---
 
 # qa-case-review：用例评审
@@ -31,6 +31,15 @@ qa-case-review 评审前，网关将本节作为围栏注入 context，AI 必须
 
 ---
 
+## 多方评审并存（评审职责的边界，内置）
+
+- **自审为主**：测试模型必须有自己的评审（本 capability，qa-case-review），尽量让其他 agent 挑不出毛病。
+- **他审为补**：其他 agent 也必须站在各自视角评审测试方案（开发看代码事实 / 产品看业务口径 / 设计看交互），帮助覆盖与质量。
+
+两者并存互补，不互相替代，不设「非测试 agent 不得评审」边界。自审是测试模型交付前的最后一道闸，他审是交付后的补充视角。
+
+---
+
 ## 核心思考哲学：溯源式质量判断
 
 评审的目标不是找格式问题，而是回答一个问题：**这批用例拿去执行，会漏掉什么、卡在哪里？**
@@ -53,7 +62,7 @@ qa-case-review 评审前，网关将本节作为围栏注入 context，AI 必须
 
 **权限层（写 mock 五围栏审查）：**
 - 扫描用例「前置条件」中的写 mock 声明，逐条核对安全围栏五边界（见 `contracts.json#dependencies.safety_fence`）：环境白名单 / 数据白名单（字段级）/ 可还原（快照）/ 已声明 / 待人类确认。
-- 五围栏齐全且副作用可接受 → 标记「已确认·日期·确认人」（确认人是人类，AI 只做形式校验），并写入 `{story_path}/{项目}/dependencies.json` 的 `write_mocks` 数组（字段 id / target / method / confirmed_by / confirmed_date，格式见 schemas/story-index.schema.md「依赖登记」）。
+- 五围栏齐全且副作用可接受 → 标记「已确认·日期·确认人」（确认人是人类，AI 只做形式校验），并写入 `{story_path}/{项目}/dependencies.json` 的 `write_mocks` 数组（字段 id / environment / target / method / confirmed_by / confirmed_date，格式见 schemas/story-index.schema.md「依赖登记」）。
 - 围栏缺失 → 列为阻断（用例无法执行）；副作用是否可接受是「应不应该」问题，由人类拍板，AI 不替人决策。
 
 **评审基准优先级：**
