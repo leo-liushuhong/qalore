@@ -2,6 +2,8 @@
 
 > 全栈测试工程师网关 + 结构化测试知识库。AI 是主体，框架提供工具、边界与上下文。
 
+> **📄 图文版页面**：本仓库含定制样式的 HTML 页面，GitHub 里点 `README.html` 只会看到源码。点击查看**渲染后的图文版** → [qalore 图文版](https://leo-liushuhong.github.io/qalore/README.html)
+
 ---
 
 ## 这是什么
