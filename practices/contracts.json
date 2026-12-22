@@ -1,5 +1,5 @@
 {
-  "contracts_version": "2026-12-16-v2",
+  "contracts_version": "2026-12-21-v1",
   "authority_note": "本文件是机器可判定契约的唯一权威源。verify-contracts.py 据此校验所有副本（SKILL.md / adapters / practices .md）与 story 数据的一致性。任何副本不得复制本文件中的定义内容，只能引用（写「见 contracts.json#xxx」）。",
   "testpoint_seq": {
     "storage_semantics": "下一个待分配的 assert 序号 = 已分配最大序号 + 1，初始为 1",
@@ -101,7 +101,7 @@
       "write-mock": "例外态，有副作用，必须满足 safety_fence 全部边界（DB=UPDATE/INSERT / Redis=SET/DEL / MQ=注入 / 第三方=桩 / 文件=上传 / 时间=改字段 / 配置=改开关）"
     },
     "safety_fence": {
-      "environment": "目标环境 ∈ 白名单（test/staging），prod 恒排除",
+      "environment": "目标环境 ∈ 白名单（test/staging），prod 恒排除 write-mock（生产回归只读断言 + E2E 真实触发造数，不直改生产 DB/MQ/配置）",
       "data": "目标数据 ∈ 白名单，下钻到字段，只动本次登记/新建数据",
       "recoverable": "写前有快照，写后可还原",
       "declared": "写 mock 在设计期声明于用例前置条件，未声明即非法",
@@ -118,10 +118,10 @@
     "invariants": {
       "reference_closure": "每条依赖须被至少一个测试点/用例引用；用例引用的依赖必须存在",
       "secret_masking": "密码/token 不得明文出现在任何字段（含 note 等自由文本）的值中，只允许 secret: 引用或占位符；token 过期时间字段（*_expires* / *_expires_at 等）是时间戳/日期非秘密，豁免明文检查",
-      "prod_exclusion": "environment.id == prod ⟹ executable == false",
+      "prod_exclusion": "production 可回归（executable 可为 true，见 execution.md「环境全覆盖」）；但 write-mock 恒排除 prod（safety_fence.environment），生产造数走 E2E 真实触发",
       "secret_ref_resolution": "credential_ref 格式 secret:{项目}/{账号名}；解析目标由宿主环境提供（环境变量或本地 secret 文件）；不可解析 → 资源相关断言 SKIP（不阻断、不现编凭证）",
       "executable_env": "executable == true ⟹ web_url 非空（可执行环境必有地址）",
-      "db_connection_closure": "DB 断言的「连接」参数 = databases[].ref 引用；连接信息（host/user/password_ref）从 databases[] 装载；引用的 ref 不存在 → DB 断言 SKIP"
+      "db_connection_closure": "DB 断言的「连接」参数 = databases[].ref（库名）或 databases[].table_scope 内的表名（表名反查所属库）；连接信息（host/user/password_ref）从所属 databases[] 装载；引用的 ref/表名均不存在 → DB 断言 SKIP"
     }
   },
   "data_fixtures": {
