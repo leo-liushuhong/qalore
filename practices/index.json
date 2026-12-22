@@ -1,8 +1,89 @@
 {
-  "version": "2026-12-17-v1",
+  "version": "2026-12-21-v6",
   "usage_hint": "先读此文件，按需读具体规范，禁止全量读取",
   "conflict_resolution": "规范冲突时，更具体的规范优先：项目特有规范 > 技术栈规范 > 通用规范",
   "changelog": [
+    {
+      "version": "2026-12-21-v6",
+      "date": "2026-12-21",
+      "summary": "「副本/元数据闭合」系统化（根治三类副本漂移 + gate 边界 + 术语收口）：①dependency-map 去内容化——补「引用不复制」原则（只承载关系拓扑，不复制 producer 状态机/对象边界/字段/术语），multica 段改为章节引用不复制内容；②verify 第 11 项「单一 started_3 内容锚点」→「引用闭合」校验（依赖图引用的 multica 章节名必须与实际 ## 标题一致，系统性捕获改名残留，替代手列锚点集合）；③practices_min_version 校正（qa-execution→v5、qa-understand→v2、qa-case-review→v2、gateway→v5，元数据投影准确）；④multica 阻断 gate 边界明确（「确定性」3 类阻断/「探索性」4 类不阻断随下次顺带沉淀）；⑤术语收口「需求收尾反哺」→「收尾反哺」+ qa-execution「四标准」→「准入标准」。根因：dependency-map 与 capability 复制 producer 内容/术语/版本元数据，producer 变更后副本不自动同步——违反 contracts.json「副本只引用不复制」原则，属结构性缺陷非单点 bug。",
+      "changed_files": [
+        "tech-stacks/functional/multica-method.md",
+        "tech-stacks/functional/execution.md",
+        "tools/verify-contracts.py",
+        "qalore:capability/qa-execution/SKILL.md",
+        "qalore:capability/qa-understand/SKILL.md",
+        "qalore:capability/qa-case-review/SKILL.md",
+        "qalore:SKILL.md",
+        "audit:dependency-map.md + issue-taxonomy.md"
+      ]
+    },
+    {
+      "version": "2026-12-21-v5",
+      "date": "2026-12-21",
+      "summary": "需求收尾「全面反哺」闭环（长期收益导向）：multica-method.md「收尾双检」→「需求收尾反哺」——流转 started_3 前自主扫描本次任务全部内容（执行报告/待回写项/缺陷结论/阻塞与SKIP/评论反馈/执行思考），两个方向 gate 分层：①story 优化=阻断 gate（扫描待回写项 7 类，有待回写→先沉淀 story+verify 全绿再流转）；②测试模型优化=声明 gate 不阻断（扫描模型反哺信号 4 类，命中→触发 qalore-audit 自迭代）。补时序锚点（循环至无 skip→用户判 pass→收尾反哺→流转 started_3）与反哺声明产物格式。qa-execution「待回写项四标准」→「待回写项准入标准 7 类」（3 确定性：测试点漂移/覆盖缺口/依赖漂移 + 4 探索性：口径澄清/边界补全/置信度更新/执行经验），新增「模型反哺信号 4 类」（七类盲区/方法盲区/反复返工/可复用方法论，其中「执行经验 vs 可复用方法论」用哲学19 通用性判据分界）。缺陷验收结论处置、步骤 1.5、execution.md 验收结论处置、网关两锚点同步引用「需求收尾反哺」。根因：上一版「收尾双检」把 story 检查窄化为「只解决待回写项」属短期收益，用户要求长期收益——每个需求结束全面扫描并迭代沉淀（探索性反哺+模型方法论），让未来任务执行更好。",
+      "changed_files": [
+        "tech-stacks/functional/multica-method.md",
+        "tech-stacks/functional/execution.md",
+        "qalore:capability/qa-execution/SKILL.md",
+        "qalore:SKILL.md"
+      ]
+    },
+    {
+      "version": "2026-12-21-v4",
+      "date": "2026-12-21",
+      "summary": "对象边界「任务类型」肯定式枚举（根治需求单执行漏流转）：multica-method.md 对象边界表从「缺陷 vs 非缺陷」否定式二分改为按工作区「任务类型」5 枚举肯定式判别——🐞缺陷→验收驱动（缺陷状态机）、📂需求/🧪测试/🔧任务→测试执行结果驱动（需求测试流转）、💬答疑→人工流转（不驱动）；「需求测试流转」对象判别同步肯定式枚举；qa-execution 步骤 1.5 从「需求单（非缺陷）」改为「读任务类型属性→五类肯定式分流」。根因：「非缺陷」否定式判别含 4 类（需求/测试/任务/答疑），粒度不足致执行时无法机器判定当前卡该不该流转 qa，MARS-156（📂需求）/MARS-208（🔧任务）进入测试执行未流转「测试中」即此缺陷实证。",
+      "changed_files": [
+        "tech-stacks/functional/multica-method.md",
+        "qalore:capability/qa-execution/SKILL.md"
+      ]
+    },
+    {
+      "version": "2026-12-21-v3",
+      "date": "2026-12-21",
+      "summary": "qalore+audit 评审修复（用户新改动两方向）：①audit 依赖图 multica 关系补全与术语同步——dependency-map 补「需求测试流转」消费者关系（qa-execution 1.5 状态流转消费）+ 补需求测试流转高风险合约对（multica↔qa-execution 正向流转一致）+ 术语「任务单人工流转」→「任务单/需求单测试执行结果驱动」；②「通过」语义链单权威源与 gate 分层——multica-method「需求测试通过标准」→「需求流转条件」（区别于 report「结论判定标准」）+ 明确「本期不做/逻辑覆盖」属已处置态不计入 SKIP/FAIL 不阻碍流转 + 结果语义源指向 execution「执行结果五态」，report 模板「通过标准」→「结论判定」消除一词两义 + qa-execution 1.5 步「按通过标准流转」→「按需求流转条件流转」同步。根因：需求测试流转新增后 audit 依赖图未同步消费者关系、对象边界术语陈旧、需求流转 gate 与报告结论 gate 复用「通过标准」一词致机制模糊。",
+      "changed_files": [
+        "tech-stacks/functional/multica-method.md",
+        "tech-stacks/functional/report.md",
+        "qalore:capability/qa-execution/SKILL.md",
+        "audit:dependency-map.md + issue-taxonomy.md"
+      ]
+    },
+    {
+      "version": "2026-12-21-v2",
+      "date": "2026-12-21",
+      "summary": "qalore+audit 评审修复（四方向闭环）：①机器传播完整性——verify 新增 write_mocks 生产排除校验（write_mocks[].environment 必填 + ∉prod，schema/qa-case-review 同步补 environment 字段）、DB 断言错误文案补 table_scope、qa-execution DB 断言速查表同步 3 参数化（表,字段,期望值 / 表,条件,期望数）、contracts_version bump；②缺陷提单/状态机单权威源——execution.md 提单描述改引用 multica-method「缺陷提单」五类信息（不复制定义）、dependency-map 状态机描述同步 started_3（todo→in_review→started_3 / 不通过→todo）；③capability 哲学同步——qalore-design-philosophy 补「双视角融合理解」「多方评审并存」两能力描述 + 术语统一「三驱动→四驱动」残留（qa-understand SKILL.md + 4 适配器 + design-philosophy 尾段，对齐 2026-11-23-v2 更名）；④audit 记账内容级同步——issue-taxonomy 闭合集 4/4 晋级 + verify 第 11 项补内容锚点（dependency-map 须含 started_3），dependency-map 补 contracts_version bump 语义。根因：机器传播完整性缺口（改了权威契约但下游副本/校验/文案未同步）、缺陷提单与状态机双权威源、能力哲学未同步 design-philosophy（含三驱动→四驱动 更名残留）、audit 记账只对齐版本号未对齐内容。",
+      "changed_files": [
+        "tech-stacks/functional/execution.md",
+        "contracts.json",
+        "tools/verify-contracts.py",
+        "schemas/story-index.schema.md",
+        "common/qalore-design-philosophy.md",
+        "qalore:capability/qa-execution/SKILL.md",
+        "qalore:capability/qa-case-review/SKILL.md",
+        "qalore:capability/qa-understand/SKILL.md",
+        "qalore:capability/qa-understand/adapters/text.md + code.md + design.md + synthesis.md",
+        "audit:dependency-map.md + issue-taxonomy.md"
+      ]
+    },
+    {
+      "version": "2026-12-21-v1",
+      "date": "2026-12-21",
+      "summary": "执行哲学 + Multica 生命周期/调度 + 认知方法自包含 + 部署层锚点强化（四方向系统优化）：①execution.md 新增「执行哲学」——造数优先 E2E（E2E 真实触发前置场景，DB/MQ 仅兜底 E2E 触达不到的前置）、环境全覆盖（生产可回归，write-mock 恒排除 prod，生产造数走 E2E）、循环至无 skip（SKIP 是待消除态非终点，模型自主循环消除至客观无解，PASS/FAIL 由测试负责人判定）；②multica-method.md 重构——缺陷状态机（通过→待发布 started_3，不通过→待定 todo）、缺陷提单五类信息（预期+证据/异常/复现/关联用例/报错日志截图）、需求测试流转（进入执行→测试中 qa；通过→待发布 started_3，通过标准=无 SKIP+无 FAIL+无缺陷；未通过判断阻塞：有→blocked+@负责人，无→继续 qa）、story 第一原则（测试前 story 须有可执行场景）、放开调度（任何人/agent 均可调度，模型自判断）、触发强制加载（网关三件事缺一先补再做）；③contracts.json safety_fence.environment 改为 prod 恒排除 write-mock（生产回归只读+E2E）、prod_exclusion 语义改为生产可回归但 write-mock 排除，verify-contracts.py 同步删除 prod executable=true 阻断；④DB 断言语义统一「连接参数=库名 ref 或 table_scope 表名（表名反查库）」，execution.md 改 3 参数格式（表,字段,期望值 / 表,条件,期望数），contracts.json db_connection_closure + verify refs 收集 table_scope 同步；⑤qa-understand 新增「双视角融合理解」（资深测试工程师视角+qalore 规范视角融合，内置非外部引导）；⑥qa-case-review 新增「多方评审并存」（自审为主他审为补）；⑦qalore-audit 自迭代补「自包含判据」（五不变式+八维内置自动生效，无需用户注入围栏）+「非 workflow 判据」（spec 驱动非步骤链，禁止流水账）；⑧部署层锚点强化——Multica agent「Qalore - liushuhong」instructions 补「任何调度入口（@提及/issue 指派/直接对话/其他 agent 转发）第一步必须加载 qalore skill 并走完网关三件事（环境验证→意图识别→上下文注入），缺一先补再做，story 第一，即使调度方未提按 qalore 也必须按 qalore 流程执行」，根治别人直接调度时绕过 qalore。story 数据修复：企业门户（管理侧）dependencies.json 补登记 wdseller 库（玩点多多系统库，供租户按需同步用例验证挂载关系）；Workspace/locators.json 清理 5 处死定位（@chat-* 无引用）。根因：测试过度依赖 DB/MQ 造数、生产无法回归、缺陷状态机时序错乱、理解/评审/优化方法靠外部提示词而非内置 spec、DB 断言「连接=表名」语义与 verify「连接=ref」不一致、部署层 instructions 锚点未覆盖「任何调度入口强制走网关」致直接调度绕过 qalore、需求单「进入执行→测试中」正向流转缺失。",
+      "changed_files": [
+        "tech-stacks/functional/execution.md",
+        "tech-stacks/functional/multica-method.md",
+        "contracts.json",
+        "tools/verify-contracts.py",
+        "qalore:capability/qa-understand/SKILL.md",
+        "qalore:capability/qa-case-review/SKILL.md",
+        "qalore:capability/qa-execution/SKILL.md",
+        "qalore-audit:SKILL.md",
+        "deploy:agent「Qalore - liushuhong」instructions",
+        "story:玩点科技/企业门户（管理侧）/dependencies.json",
+        "story:玩点科技/Workspace/locators.json"
+      ]
+    },
     {
       "version": "2026-12-17-v1",
       "date": "2026-12-17",
