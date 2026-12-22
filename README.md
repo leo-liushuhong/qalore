@@ -127,10 +127,10 @@ qalore/
 5. 计数字段（tc_count / pending_count）
 6. ID 规则
 7. index.json 版本一致性
-8. 依赖登记（prod 排除 / 秘密脱敏 / 写 mock 确认 / 凭证解析格式 / 可执行环境 web_url / DB 连接闭环）
+8. 依赖登记（prod 排除 / write-mock 生产排除 / 秘密脱敏 / 写 mock 确认 / 凭证解析格式 / 可执行环境 web_url / DB 连接闭环）
 9. 外部工具（probe 必填 + CLI 探测）
 10. @档位合法性
-11. **audit 依赖图对齐**（practices version == audit 依赖图「对齐版本」，版本 gap 由机器暴露）
+11. **audit 依赖图对齐**（practices version == audit 依赖图「对齐版本」+ 引用闭合校验：依赖图引用的 multica 章节名须与实际标题一致，版本/内容 gap 由机器暴露）
 12. module_group 结构（容器判别不变式 + 递归遍历）
 13. 断言语义检查（message-contains 误用分层：强=阻断/弱=提示）
 14. 资源/缺陷登记（data_fixtures / defects 结构）
