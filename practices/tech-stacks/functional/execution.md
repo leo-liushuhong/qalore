@@ -69,12 +69,12 @@ qa-execution 的执行标准：断言类型定义、MCP 工具映射、执行规
 
 ### DB 断言
 
-> db-field-value / db-row-count 由 psql 执行（只读 SELECT）。需网关注入 `db_psql_available=true`，否则 SKIP。访问方法契约见 `contracts.json#dependencies.access_methods`。「连接」参数 = `dependencies.json` 的 `databases[].ref`（库名），连接信息（host/user/password_ref）装载自 `databases[]`，引用闭环与降级见 `contracts.json#dependencies.db_connection_closure`。
+> db-field-value / db-row-count 由 psql 执行（只读 SELECT）。需网关注入 `db_psql_available=true`，否则 SKIP。访问方法契约见 `contracts.json#dependencies.access_methods`。「连接」参数 = 库名 ref（`databases[].ref`）**或表名**（`databases[].table_scope` 内的表，反查所属库装载连接信息）；引用闭环与降级见 `contracts.json#dependencies.db_connection_closure`。
 
 | 类型 | 格式 | 参数说明 | 验证逻辑 |
 |------|------|---------|---------|
-| `db-field-value` | `db-field-value(连接, 表, 主键, 字段, 期望值)` | DB 连接引用 + 表名 + 主键值 + 字段名 + 期望值 | `SELECT {字段} FROM {表} WHERE {主键}={值}` → 结果 === 期望值 |
-| `db-row-count` | `db-row-count(连接, 表, 条件, 期望数)` | DB 连接引用 + 表名 + WHERE 条件 + 期望行数 | `SELECT COUNT(*) FROM {表} WHERE {条件}` → 结果 === 期望数 |
+| `db-field-value` | `db-field-value(表, 字段, 期望值)` | 表名（table_scope 内）+ 字段名 + 期望值 | 表存在「字段=期望值」的行 → PASS |
+| `db-row-count` | `db-row-count(表, 条件, 期望数)` | 表名（table_scope 内）+ WHERE 条件 + 期望行数 | `SELECT COUNT(*) FROM {表} WHERE {条件}` → 结果 === 期望数 |
 
 ---
 
@@ -187,14 +187,42 @@ DB 断言（`db-field-value` / `db-row-count`）默认只读 SELECT；需要写 
 
 ---
 
+## 执行哲学（造数与环境边界）
+
+> 执行测试的判据，非步骤。语义权威见 `contracts.json#dependencies`（安全围栏）与本文件。
+
+### 造数优先 E2E
+
+数据准备的第一通道是 **E2E 真实触发**（发对话 / 下单 / 配置等真实用户行为）。E2E 造数本身即回归前置场景——既造数又扩覆盖、易暴露前置链路问题。**仅当 E2E 无法触发该前置**（特定 MQ 消息 / 历史脏数据 / 异常态 / 无 UI 入口）才求助开发用 DB/MQ 造数（走 write-mock 契约）。
+
+判据：能用 E2E 触发的前置，不用 DB/MQ 造数；只有 E2E 触达不到的前置才兜底 DB/MQ。
+
+### 环境全覆盖（生产可回归）
+
+回归可在 test/staging/**production** 执行，不以「生产排除」为默认。生产回归遵守「生产安全边界」：
+
+- 只读断言优先（DB 断言只读 SELECT、API 只读、UI 只读）
+- 造数走真实 E2E 触发（真实用户行为），不直改生产 DB/MQ/配置
+- 写操作（write-mock）恒排除——write-mock 白名单仍为 test/staging（见 `contracts.json#dependencies.safety_fence.environment`）
+
+判据：生产 `executable=true` 可回归；生产 write-mock 恒排除。
+
+### 循环至无 skip
+
+SKIP 是待消除的临时态，不是终点。测试模型须自主循环消除 SKIP——换通道（API/UI/E2E）、换造数手段、换环境，直到客观无解才上报阻塞。最终 PASS/FAIL 由测试负责人判定，模型只汇报证据不做终判。
+
+判据：SKIP 不是结果态，是待消除态；模型须循环消除至客观无解，不把 SKIP 当终点。
+
+---
+
 ## 缺陷全生命周期规范
 
 测试执行发现缺陷后，提单、验收、评论三环节必须满足以下规范。违反由 qa-audit 审计告警。机器可判定不变式见 `contracts.json#defects`。
 
 ### 提单
 
-1. **标题（subject）**：一句话，≤30 字，格式 `[{项目}-{模块}] {缺陷现象}`。禁止把复现步骤/期望结果/实际结果/影响全部堆进标题。
-2. **描述（description）**：结构化 MARKDOWN，至少含四段：复现步骤 / 期望结果 / 实际结果 / 影响。禁止标题堆砌、禁止纯标题无描述。
+1. **标题（subject）**：一句话，≤30 字，格式 `[{项目}-{模块}] {缺陷现象}`。禁止把复现/预期/异常/影响等堆进标题。
+2. **描述（description）**：结构化 MARKDOWN，内容必含五类信息（权威定义见 `multica-method.md`「缺陷提单」，勿在此复制）。禁止标题堆砌、禁止纯标题无描述。
 3. **完整请求 URL**：接口类缺陷必须附上完整请求 URL + HTTP 方法 + 关键请求参数（body/query/鉴权头说明），方便开发直接复现排查。示例：`{方法} https://{host}{路径}` body `{"{字段}": {值}}` → 返回 `code={业务码} {错误信息}`。真实 URL/参数/业务码只出现在 story/{项目}/dependencies.json 的 defects 段，practices 层用占位符。
 4. **任务类型标记**：外部缺陷系统若支持任务类型字段（如「缺陷/需求」），提单时必须标记为「缺陷」。
 
@@ -211,7 +239,7 @@ DB 断言（`db-field-value` / `db-row-count`）默认只读 SELECT；需要写 
 - **主动造数**：聚合/落账/透传类缺陷须主动触发新操作生成新记录，不得仅被动读列表最新记录（最新记录可能是部署前旧数据）。
 - **回归基线**：验收须覆盖缺陷所属模块 + 其 1-hop 上下游（`depends_on`/`business_related`，见 handbook「双螺旋自迭代模型」上下游测试点机制），避免单一修复衍生其他问题。
 
-验收结论处置（状态驱动，对象边界见 `tech-stacks/functional/multica-method.md`）：通过 → 缺陷 issue（Multica 通道二）流转 `done` + 外部缺陷系统（云效）流转终态（已完成）；不通过 → 缺陷 issue 流转回 `in_progress`（打回开发侧，@开发 agent）。状态变更与评论留证同一步（先留证据，再改状态）。
+验收结论处置（状态驱动，对象边界见 `tech-stacks/functional/multica-method.md`）：通过 → 缺陷 issue（Multica 通道二）流转 `started_3`（待发布）+ 外部缺陷系统（云效）流转终态（已完成），**流转前完成「收尾反哺」**（见 `multica-method.md`「收尾反哺」）；不通过 → 缺陷 issue 流转 `todo`（待定，打回开发侧，@开发 agent）。状态变更与评论留证同一步（先留证据，再改状态）。
 
 ### 评论
 
