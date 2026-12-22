@@ -10,7 +10,7 @@ description: >
   已建设能力：测试意图理解、功能测试、用例评审、自动化测试执行、全量审计。未建设（Phase 2）：性能、安全、混沌。
   执行前必须先读 ~/.dsh/qalore-config.json 获取 practices 和 story 路径，
   验证路径有效后继续。路径无效时立即停止，不得使用通用知识代替。
-practices_min_version: "2026-10-29-v4"
+practices_min_version: "2026-12-21-v5"
 ---
 
 > **DSH 迁移说明**：本 skill 已从 Claude Code 迁移至 DeepSeek Harness，Claude Code 侧原 skill 已废弃（不再维护）。资源目录 = 本 skill 根目录（加载时由系统注入的 `Base directory`）；`capability/`、`adapters/` 均为相对此目录的相对路径。配置读取 `~/.dsh/qalore-config.json`；practices 与 story 与 Claude Code 版**共享同一套**（路径见该 config，勿另建副本）。qa-execution 依赖 Playwright MCP（UI/Console/API/样式断言统一走 Playwright，已废弃 CDP Network MCP）；qa-token-report 为 Claude Code 专属（依赖 Stop Hook），DSH 下不生效。**DSH 沙箱提示**：若 `story_path`/`practices_path`/`audit_path` 位于会话工作区之外，写 story/practices/audit 文件需 `danger-full-access` 权限（每次写入会触发授权），建议在 DSH 中把会话工作区指向 story 所在目录以避免反复授权。
@@ -147,9 +147,9 @@ practices_min_version: "2026-10-29-v4"
 
 **多模块任务调度：** 网关完成路由和上下文注入后，不介入模块间的迭代调度。多模块任务的执行节奏（逐模块推进、何时输出产物）由 qa-functional-test 自主驱动，遵循 handbook.md「多模块任务规范」章节。
 
-**写回后审计提醒（批次边界）：** 本会话若产生 story 变更（测试点修改/用例新增/changelog 追加），任务收尾时必须声明是否已触发 qa-audit（story 一致性审计）；未触发需说明理由。practices/capability 变更时另触发 qalore-audit（系统自迭代审计）。此提醒在「任务收尾」批次边界触发，非逐条 edit 触发。
+**写回后审计提醒（批次边界）：** 本会话若产生 story 变更（测试点修改/用例新增/changelog 追加），任务收尾时必须声明是否已触发 qa-audit（story 一致性审计）；未触发需说明理由。practices/capability 变更时另触发 qalore-audit（系统自迭代审计）。此提醒在「任务收尾」批次边界触发，非逐条 edit 触发。**流转 `started_3`（待发布）前，该收尾判据为强制前置**——见 `tech-stacks/functional/multica-method.md`「收尾反哺」（story 优化=阻断 gate / 测试模型优化=声明 gate）。
 
-**任务收尾自迭代检查（Spec C 触发判据）：** 任务收尾自动扫描 或 用户命令「优化测试模型/检查模型盲区」，命中盲区信号即进入自迭代优化（见 qalore-audit「五条不变式」）；无信号 → 收尾声明「本次无 spec 缺陷」。盲区信号对齐七类问题：机制缺失/歧义、覆盖/传播缺口、契约不符、术语残留、业务混入、结构破损、时序错乱。**AI 执行失误（spec 明确但未遵守）非盲区。**
+**任务收尾自迭代检查（Spec C 触发判据）：** 任务收尾自动扫描 或 用户命令「优化测试模型/检查模型盲区」，命中盲区信号即进入自迭代优化（见 qalore-audit「五条不变式」）；无信号 → 收尾声明「本次无 spec 缺陷」。盲区信号对齐七类问题：机制缺失/歧义、覆盖/传播缺口、契约不符、术语残留、业务混入、结构破损、时序错乱。**AI 执行失误（spec 明确但未遵守）非盲区。** 该判据在「通过→待发布」流转前为强制前置（声明 gate，不阻断流转）。
 
 ---
 
